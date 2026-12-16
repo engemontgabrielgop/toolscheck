@@ -1,0 +1,24 @@
+TOOLS CHECK - Tool's Check PRO
+
+PUBLICAR (GitHub Pages)
+1. Crie um repositorio publico chamado "toolscheck" no github.com.
+2. Envie index.html, manifest.json, sw.js, icon-192.png e icon-512.png (nao renomeie o index.html).
+3. Settings > Pages > Branch main, pasta / (root) > Save.
+4. Link: https://SEUUSUARIO.github.io/toolscheck/
+Para atualizar: envie os arquivos novos por cima dos antigos.
+
+FIREBASE (banco gratis, sincroniza tudo)
+1. console.firebase.google.com > Adicionar projeto (sem Analytics).
+2. Build > Firestore Database > Criar banco > modo producao > regiao southamerica-east1.
+3. Aba Regras, cole e publique:
+   rules_version = '2';
+   service cloud.firestore {
+     match /databases/{database}/documents {
+       match /{document=**} { allow read, write: if request.auth != null; }
+     }
+   }
+4. Build > Authentication > Comecar > Metodo de login > Anonimo > Ativar.
+5. Configuracoes do projeto > Seus apps > Web (</>) > registrar > copie apiKey, authDomain, projectId, appId.
+6. No app: Admin (PIN 1234) > Firebase > cole os 4 dados > Salvar e conectar.
+   Faca isso no celular do ADM primeiro (ele envia cidades, tecnicos e ferramentas para a nuvem).
+7. Nos celulares dos tecnicos: repita o passo 6 so uma vez (o Admin nao e necessario para ler; precisam apenas dos 4 dados).
