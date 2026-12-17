@@ -92,9 +92,25 @@ function render(){
   if(v==="admin")drw();
 }
 
+/* ---------- BLOQUEIO ATÉ ENVIAR O ALERTA ---------- */
+let blk=ls("gc_block",null);
+const setBlk=x=>{blk=x;try{x?localStorage.setItem("gc_block",JSON.stringify(x)):localStorage.removeItem("gc_block")}catch(e){}};
+const blkBtns=()=>'<button class="bt bg-green-600 text-white w-full py-4 text-base" onclick="wa(\''+blk.r.id+'\')">'+(blk.open?"Abrir o WhatsApp de novo":"Enviar alerta no WhatsApp")+'</button>'+
+  (blk.open?'<button class="bt bg-gray-800 text-white w-full py-4 text-base" onclick="sent()">Já enviei o alerta</button>':"")+
+  (admin?'<button class="bt bg-gray-100 border border-red-700 text-red-700 w-full" onclick="freeBlk()">Liberar sem enviar (Admin)</button>':"");
+function sent(){if(!blk||!blk.open)return;if(!confirm("Confirma que o alerta foi enviado no WhatsApp?"))return;setBlk(null);render();toast("Nova inspeção liberada","ok")}
+function freeBlk(){if(admin&&confirm("Liberar nova inspeção sem enviar o alerta?")){setBlk(null);render()}}
+function vBlk(){
+  const r=blk.r;
+  return '<div class="card space-y-3 border-2 border-red-700"><h1 class="text-xl font-extrabold text-red-800">Envie o alerta para continuar</h1>'+
+  '<p class="text-sm">A última inspeção teve <b>'+r.irr+' irregular(es)</b> e <b>'+r.mis+' ausente(s)</b>. Uma nova inspeção só é liberada depois do envio do alerta.</p>'+
+  '<p class="text-sm text-gray-600">'+E(r.teamName)+' • '+E(r.name)+' • '+E(r.city)+' • '+fd(r.date)+' '+E(r.time)+'</p>'+blkBtns()+'</div>';
+}
+
 /* ---------- INÍCIO ---------- */
 const tcls=id=>H.team===id?"border-red-700 bg-red-700 text-white ring-4 ring-red-200":"border-gray-300 bg-gray-100 text-gray-800";
 function vHome(){
+  if(blk)return vBlk();
   const dr=ls("gc_draft",null),has=dr&&dr.name&&Object.keys(dr.items||{}).length&&!d;
   const nameField=techs.length
     ?'<select id="hn" class="inp"><option value="">Selecione seu nome...</option>'+techs.map(t=>'<option '+(H.name===t?"selected":"")+'>'+E(t)+'</option>').join("")+'</select>'
@@ -110,6 +126,7 @@ function vHome(){
 }
 function pick(id){H.team=id;document.querySelectorAll("[data-t]").forEach(b=>b.className="bt border-2 py-5 "+tcls(b.dataset.t))}
 function start(){
+  if(blk)return render();
   H.name=$("hn").value.trim();H.city=$("hc").value;H.other=$("ho").value.trim();H.date=$("hd").value;H.time=$("ht").value;
   const city=H.city==="_"?H.other:H.city;
   if(!H.team)return toast("Selecione a equipe","err");
@@ -117,7 +134,7 @@ function start(){
   if(!city)return toast("Informe a cidade","err");
   d={team:H.team,name:H.name,city:city,date:H.date,time:H.time,idx:0,items:{}};sd();go("insp");
 }
-function resume(){d=ls("gc_draft",null);if(d)go("insp")}
+function resume(){if(blk)return render();d=ls("gc_draft",null);if(d)go("insp")}
 function newI(){d=null;rep=null;H=Object.assign({team:"",name:"",city:"",other:""},nowD());go("home")}
 
 /* ---------- INSPEÇÃO ---------- */
@@ -138,12 +155,12 @@ function vInsp(){
 }
 function irr(it){
   const ph=it.ph||[];
-  return '<div class="rounded-2xl border-2 border-red-400 bg-red-50 p-3 space-y-3"><div class="font-extrabold text-lg leading-tight text-red-900">Registro de irregularidade (obrigatório)</div>'+
-  '<div class="flex flex-wrap gap-1.5">'+["Cabo danificado","Enferrujada","Quebrado","Desgaste excessivo","Peça faltando","Sem condições de uso"].map(s=>'<button type="button" class="text-base px-3 py-2 rounded-lg bg-gray-100 border border-red-300" onclick="tag(\''+s+'\')">+ '+s+'</button>').join("")+'</div>'+
-  '<textarea id="ds" rows="4" class="inp" style="font-size:1.125rem" oninput="up()" placeholder="Descreva o defeito encontrado *">'+E(it.desc||"")+'</textarea>'+
-  '<select id="ac" class="inp" style="font-size:1.125rem" onchange="up()"><option value="">Providência necessária *</option>'+ACTS.map(a=>'<option '+(it.act===a?"selected":"")+'>'+a+'</option>').join("")+'</select>'+
-  '<div class="grid grid-cols-2 gap-2"><label class="bt bg-gray-800 text-white text-center" style="font-size:1rem">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addPh(event)"></label><label class="bt bg-gray-100 border text-center" style="font-size:1rem">Galeria<input type="file" accept="image/*" multiple class="hidden" onchange="addPh(event)"></label></div>'+
-  '<div class="grid grid-cols-4 gap-2">'+ph.map((s,i)=>'<div class="relative aspect-square"><img src="'+s+'" class="w-full h-full object-cover rounded-lg border" onclick="zoom('+zp(s)+')"><button class="absolute top-0 right-0 w-8 h-8 rounded-full bg-red-700 text-white text-base" onclick="rmPh('+i+')">×</button></div>').join("")+'</div></div>';
+  return '<div class="rounded-2xl border-2 border-red-400 bg-red-50 p-3 space-y-3"><div class="font-extrabold text-base leading-tight text-red-900">Registro de irregularidade (obrigatório)</div>'+
+  '<div class="flex flex-wrap gap-1.5">'+["Cabo danificado","Enferrujada","Quebrado","Desgaste excessivo","Peça faltando","Sem condições de uso"].map(s=>'<button type="button" class="text-sm px-3 py-1.5 rounded-lg bg-gray-100 border border-red-300" onclick="tag(\''+s+'\')">+ '+s+'</button>').join("")+'</div>'+
+  '<textarea id="ds" rows="4" class="inp" style="font-size:17px" oninput="up()" placeholder="Descreva o defeito encontrado *">'+E(it.desc||"")+'</textarea>'+
+  '<select id="ac" class="inp" style="font-size:17px" onchange="up()"><option value="">Providência necessária *</option>'+ACTS.map(a=>'<option '+(it.act===a?"selected":"")+'>'+a+'</option>').join("")+'</select>'+
+  '<div class="grid grid-cols-2 gap-2"><label class="bt bg-gray-800 text-white text-center" style="font-size:15px">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addPh(event)"></label><label class="bt bg-gray-100 border text-center" style="font-size:15px">Galeria<input type="file" accept="image/*" multiple class="hidden" onchange="addPh(event)"></label></div>'+
+  '<div class="grid grid-cols-4 gap-2">'+ph.map((s,i)=>'<div class="relative aspect-square"><img src="'+s+'" class="w-full h-full object-cover rounded-lg border" onclick="zoom('+zp(s)+')"><button class="absolute top-0 right-0 w-7 h-7 rounded-full bg-red-700 text-white text-sm" onclick="rmPh('+i+')">×</button></div>').join("")+'</div></div>';
 }
 const cur=()=>{const t=cats[d.team][d.idx];return d.items[t.id]||(d.items[t.id]={c:"",desc:"",act:"",ph:[]})};
 function sc(k){const it=cur();it.c=k;if(k!=="IRREGULAR"){it.desc="";it.act="";it.ph=[]}sd();render()}
@@ -172,7 +189,7 @@ async function finish(){
     bom:items.filter(i=>i.c==="BOM").length,irr:items.filter(i=>i.c==="IRREGULAR").length,mis:items.filter(i=>i.c==="NÃO POSSUI").length,items:items};
   toast("Salvando inspeção...");
   const store=await push(r);r.pending=!!cfg.apiKey&&!/^Firebase/.test(store);
-  insp.unshift(r);persist();localStorage.removeItem("gc_draft");
+  insp.unshift(r);persist();if(r.irr+r.mis>0)setBlk({r:strip(r),open:false});localStorage.removeItem("gc_draft");
   r.store=store;rep=r;d=null;go("rep");toast("Inspeção salva","ok");
 }
 
@@ -182,11 +199,11 @@ function vRep(){
   return '<div class="card space-y-4"><div class="flex items-center justify-between"><img src="'+LOGO+'" class="h-6" alt="Engemont"><span class="text-xs text-gray-500">Tool&#39;s Check PRO</span></div>'+
   '<div class="np flex flex-wrap gap-2 justify-between items-center"><div><div class="text-xs font-bold text-gray-600">Inspeção concluída e salva</div><h1 class="text-xl font-extrabold">Relatório técnico</h1><div class="text-xs text-gray-500">'+E(r.id)+' • '+E(r.teamName)+(r.store?' • '+E(r.store):'')+'</div></div>'+
   '<div class="flex flex-wrap gap-2"><button class="bt bg-red-700 text-white" onclick="xl([rep],\'checklist_\'+rep.date)">Baixar Excel</button><button class="bt bg-gray-100" onclick="print()">Imprimir / PDF</button><button class="bt bg-gray-800 text-white" onclick="newI()">+ Nova inspeção</button></div></div>'+
-  (r.irr+r.mis>0?'<div class="np rounded-xl border-2 border-red-700 bg-red-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm text-red-900"><b>Alerta:</b> '+r.irr+' irregular(es) e '+r.mis+' ausente(s) nesta inspeção.</div><button class="bt bg-green-600 text-white" onclick="wa(\''+r.id+'\')">Enviar alerta no WhatsApp</button></div>':"")+
+  (r.irr+r.mis>0?'<div class="np rounded-xl border-2 border-red-700 bg-red-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm text-red-900"><b>Alerta:</b> '+r.irr+' irregular(es) e '+r.mis+' ausente(s) nesta inspeção.</div>'+(blk&&blk.r.id===r.id?'<div class="text-sm text-red-900 w-full">Nova inspeção bloqueada até o envio do alerta.</div>'+blkBtns():'<button class="bt bg-green-600 text-white" onclick="wa(\''+r.id+'\')">Enviar alerta no WhatsApp</button>')+'</div>':"")+
   '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-gray-50 rounded-xl p-3 text-sm"><div><div class="text-xs text-gray-500">Equipe</div><b>'+E(r.teamName)+'</b></div><div><div class="text-xs text-gray-500">Técnico</div><b>'+E(r.name)+'</b></div><div><div class="text-xs text-gray-500">Cidade</div><b>'+E(r.city)+'</b></div><div><div class="text-xs text-gray-500">Data e horário</div><b>'+fd(r.date)+' '+E(r.time)+'</b></div></div>'+
   '<div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-green-100 p-2"><div class="text-xl font-extrabold text-green-800">'+r.bom+'</div><div class="text-xs font-bold text-green-700">BOM</div></div><div class="rounded-xl bg-red-50 p-2"><div class="text-xl font-extrabold text-red-800">'+r.irr+'</div><div class="text-xs font-bold text-red-700">IRREGULAR</div></div><div class="rounded-xl bg-red-900 p-2"><div class="text-xl font-extrabold text-white">'+r.mis+'</div><div class="text-xs font-bold text-red-100">NÃO POSSUI</div></div></div>'+
   '<div class="space-y-2">'+r.items.map(i=>'<div class="rounded-xl border border-gray-200 p-3 text-sm"><div class="flex justify-between gap-2"><div><b>'+i.n+'. '+E(i.name)+'</b><div class="text-xs text-gray-500">'+E(i.cat)+'</div></div><span class="h-fit text-xs font-extrabold px-2 py-1 rounded-full '+BD[i.c]+'">'+i.c+'</span></div>'+
-  (i.c==="IRREGULAR"?'<div class="mt-1 text-base"><b>Problema:</b> '+E(i.desc)+'<br><b>Providência:</b> '+E(i.act)+'<div class="flex flex-wrap gap-1.5 mt-1.5">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-14 h-14 object-cover rounded-lg border" onclick="zoom('+zp(s)+')">').join("")+'</div></div>':(i.c==="NÃO POSSUI"?'<div class="mt-1 text-base"><b>Providência:</b> '+E(i.act)+'</div>':""))+'</div>').join("")+'</div></div>';
+  (i.c==="IRREGULAR"?'<div class="mt-1 text-sm"><b>Problema:</b> '+E(i.desc)+'<br><b>Providência:</b> '+E(i.act)+'<div class="flex flex-wrap gap-1.5 mt-1.5">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-14 h-14 object-cover rounded-lg border" onclick="zoom('+zp(s)+')">').join("")+'</div></div>':(i.c==="NÃO POSSUI"?'<div class="mt-1 text-sm"><b>Providência:</b> '+E(i.act)+'</div>':""))+'</div>').join("")+'</div></div>';
 }
 
 /* ---------- EXCEL COM FOTOS (ExcelJS) ---------- */
@@ -249,19 +266,19 @@ function card(r){
   const ir=r.items.filter(i=>i.c==="IRREGULAR"),ms=r.items.filter(i=>i.c==="NÃO POSSUI");
   return '<div class="card"><div class="flex flex-wrap justify-between gap-2"><div><b>'+E(r.name)+'</b> <span class="text-xs bg-gray-100 rounded-full px-2 py-0.5">'+E(r.teamName||"sem equipe")+'</span> <span class="text-xs bg-gray-100 rounded-full px-2 py-0.5">'+E(r.city)+'</span><div class="text-xs text-gray-500">'+fd(r.date)+' '+E(r.time)+' • '+E(r.id)+'</div></div>'+
   '<div class="flex gap-1.5 items-center text-xs font-bold"><span class="bg-green-100 text-green-800 rounded px-2 py-1">'+r.bom+' BOM</span><span class="bg-red-100 text-red-800 rounded px-2 py-1">'+r.irr+' IRR</span><span class="bg-red-900 text-white rounded px-2 py-1">'+r.mis+' AUS</span>'+(r.irr+r.mis>0?'<button class="bt bg-green-600 text-white py-1.5" onclick="wa(\''+r.id+'\')">WhatsApp</button>':'')+'<button class="bt bg-gray-800 text-white py-1.5" onclick="view(\''+r.id+'\')">Ver</button><button class="bt bg-gray-100 border border-red-700 text-red-700 py-1.5" onclick="delInsp(\''+r.id+'\')">Excluir</button></div></div>'+
-  ir.map(i=>'<div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-base"><b>'+E(i.name)+'</b><br>Problema: '+E(i.desc)+'<br>Providência: '+E(i.act)+'<div class="flex gap-1.5 mt-1">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-12 h-12 object-cover rounded" onclick="zoom('+zp(s)+')">').join("")+'</div></div>').join("")+
+  ir.map(i=>'<div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-sm"><b>'+E(i.name)+'</b><br>Problema: '+E(i.desc)+'<br>Providência: '+E(i.act)+'<div class="flex gap-1.5 mt-1">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-12 h-12 object-cover rounded" onclick="zoom('+zp(s)+')">').join("")+'</div></div>').join("")+
   (ms.length?'<div class="mt-2 p-2 rounded-lg bg-gray-100 border border-gray-300 text-xs"><b>Ausentes:</b> '+ms.map(i=>E(i.name)).join("; ")+'</div>':"")+'</div>';
 }
 let gdel=ls("gc_del",[]);
 async function fbDel(id){if(!fb)return;try{const q=fb.S.query(fb.S.collection(fb.db,"inspections"),fb.S.where("id","==",id));const s=await fb.S.getDocs(q);for(const x of s.docs)await fb.S.deleteDoc(x.ref)}catch(e){}}
 async function delInsp(id){
   if(!confirm("Excluir este check-list definitivamente? Não dá para desfazer."))return;
-  insp=insp.filter(x=>x.id!==id);gdel.push(id);persist();sv("gc_del",gdel);await fbDel(id);drw();toast("Check-list excluído","ok");
+  insp=insp.filter(x=>x.id!==id);gdel.push(id);if(blk&&blk.r.id===id)setBlk(null);persist();sv("gc_del",gdel);await fbDel(id);drw();toast("Check-list excluído","ok");
 }
 async function delFiltered(){
   const L=fil();if(!L.length)return toast("Nada para excluir","err");
   if(!confirm("Excluir "+L.length+" check-list(s) da lista atual (respeitando os filtros)? Não dá para desfazer."))return;
-  const ids=L.map(x=>x.id);insp=insp.filter(x=>!ids.includes(x.id));gdel=gdel.concat(ids);persist();sv("gc_del",gdel);
+  const ids=L.map(x=>x.id);insp=insp.filter(x=>!ids.includes(x.id));gdel=gdel.concat(ids);if(blk&&ids.includes(blk.r.id))setBlk(null);persist();sv("gc_del",gdel);
   for(const id of ids)await fbDel(id);drw();toast(ids.length+" excluído(s)","ok");
 }
 function waMsg(r){
@@ -272,9 +289,10 @@ function waMsg(r){
   return m+"\nProtocolo: "+r.id;
 }
 function wa(id){
-  const r=(rep&&rep.id===id)?rep:insp.find(x=>x.id===id);if(!r)return;
+  const mine=blk&&blk.r.id===id,r=(rep&&rep.id===id)?rep:mine?blk.r:insp.find(x=>x.id===id);if(!r)return;
   const n=waNum(cfg.wa);
   window.open("https://wa.me/"+n+"?text="+encodeURIComponent(waMsg(r)),"_blank");
+  if(mine){blk.open=true;setBlk(blk);if(v!=="admin")render()}
 }
 function openWa(){
   modal('<div class="flex justify-between items-center mb-2"><h3 class="font-extrabold text-lg">Alerta por WhatsApp</h3><button onclick="modal()" class="text-2xl px-2">×</button></div><p class="text-xs text-gray-600 mb-3">Número que recebe os alertas (com 55 + DDD). Se deixar vazio, o WhatsApp pede para escolher o contato ou grupo. As fotos não vão junto na mensagem: ficam no Excel e no painel.</p><form onsubmit="saveWa(event)" class="grid gap-2"><input id="wn" class="inp" inputmode="numeric" placeholder="Ex.: 5516999999999" value="'+E(cfg.wa||"")+'"><button class="bt bg-red-700 text-white">Salvar</button></form>');
@@ -303,9 +321,9 @@ function delTech(i){if(confirm("Remover este técnico da lista?")){techs.splice(
 /* ---------- MATERIAIS (por equipe, com foto, renomear e ordem) ---------- */
 function openCat(){
   const T=cats[ct];
-  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Materiais ('+T.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
-  '<div class="grid grid-cols-2 gap-2 mb-3">'+TEAMS.map(t=>'<button class="bt border-2 text-xs '+(ct===t.id?"bg-red-700 text-white border-red-700":"bg-gray-100 border-gray-300")+'" onclick="ct=\''+t.id+'\';openCat()">'+t.name+'</button>').join("")+'</div>'+
-  '<form onsubmit="addTool(event)" class="grid gap-2 bg-gray-50 p-3 rounded-xl mb-3"><input id="nn" required class="inp" placeholder="Nome da ferramenta"><input id="nc" class="inp" placeholder="Categoria"><button class="bt bg-gray-800 text-white">+ Adicionar à equipe</button></form>'+
+  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Materiais do '+TN(ct)+' ('+T.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
+  '<p class="text-sm text-gray-700 mb-1">Escolha a equipe. Cada uma tem a sua própria lista:</p><div class="grid grid-cols-2 gap-2 mb-3">'+TEAMS.map(t=>'<button class="bt border-2 text-sm '+(ct===t.id?"bg-red-700 text-white border-red-700":"bg-gray-100 border-gray-300")+'" onclick="ct=\''+t.id+'\';openCat()">'+t.name+'</button>').join("")+'</div>'+
+  '<form onsubmit="addTool(event)" class="grid gap-2 bg-gray-50 p-3 rounded-xl mb-3"><input id="nn" required class="inp" placeholder="Nome da ferramenta"><input id="nc" class="inp" placeholder="Categoria"><button class="bt bg-gray-800 text-white">+ Adicionar ao '+TN(ct)+'</button></form>'+
   '<p class="text-xs text-gray-500 mb-2">Use as setas para mudar a ordem do check-list.</p>'+
   '<div class="divide-y border rounded-xl">'+T.map((t,i)=>'<div class="p-3 flex gap-3"><div class="flex flex-col gap-2 shrink-0"><button onclick="mv('+i+',-1)" class="w-14 h-14 rounded-xl bg-gray-800 text-white text-2xl font-extrabold active:bg-red-700 '+(i?"":"opacity-30")+'">↑</button><button onclick="mv('+i+',1)" class="w-14 h-14 rounded-xl bg-gray-800 text-white text-2xl font-extrabold active:bg-red-700 '+(i<T.length-1?"":"opacity-30")+'">↓</button></div>'+
   '<div class="w-14 h-14 shrink-0 rounded-lg bg-gray-100 border overflow-hidden flex items-center justify-center">'+(t.photo?'<img src="'+t.photo+'" class="w-full h-full object-cover">':'<span class="text-gray-400 font-bold">'+(i+1)+'</span>')+'</div>'+
@@ -406,7 +424,18 @@ async function push(r){
 }
 
 render();fbInit();
-if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",()=>navigator.serviceWorker.register("sw.js"));
+/* ---------- ATUALIZAÇÃO AUTOMÁTICA ---------- */
+const idle=()=>{const n=$("hn");return v==="home"&&!d&&!$("modal").innerHTML&&!H.team&&!(n&&n.value)};
+async function chkVer(){
+  if(location.protocol.indexOf("http")!==0||!idle())return;
+  try{
+    const x=await fetch(location.pathname,{method:"HEAD",cache:"no-store"}),lm=x.ok&&x.headers.get("last-modified");if(!lm)return;
+    const t=Date.parse(lm);
+    if(t>Date.parse(document.lastModified)+1000&&sessionStorage.getItem("gc_ver")!==lm&&idle()){sessionStorage.setItem("gc_ver",lm);location.reload()}
+  }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")chkVer()});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)addEventListener("load",()=>{navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});chkVer()});
 </script>
 </body>
 </html>
