@@ -56,6 +56,9 @@ const fd=s=>s?s.split("-").reverse().join("/"):"";
 let cats={"1":ls("gc_cat_1",null)||mk(),"2":ls("gc_cat_2",null)||mk()};
 let cities=ls("gc_cities",null)||CITIES.slice(),techs=ls("gc_techs",[]);
 let insp=ls("gc_insp",[]),cfg=ls("gc_cfg",{pin:"160892"});
+const WADEF="5516996029240";
+if(!cfg.waV){cfg.wa=WADEF;cfg.waV=2}
+const waNum=x=>{const n=String(x||"").replace(/\D/g,"").replace(/^0+/,"");return n.length===10||n.length===11?"55"+n:n};
 const FBDEF={apiKey:"AIzaSyB9tMaC7XqXqZCGfcWJo2n0hpj7SBFlVFM",authDomain:"toolscheck-engemont.firebaseapp.com",projectId:"toolscheck-engemont",appId:"1:1047714240173:web:6a23364ed0ad5ca0c01824"};
 if(cfg.pin==="1234")cfg.pin="160892";
 if(!cfg.apiKey&&!cfg.localOnly)Object.assign(cfg,FBDEF);
@@ -135,12 +138,12 @@ function vInsp(){
 }
 function irr(it){
   const ph=it.ph||[];
-  return '<div class="rounded-2xl border-2 border-red-400 bg-red-50 p-3 space-y-3"><div class="font-extrabold text-sm text-red-900">Registro de irregularidade (obrigatório)</div>'+
-  '<div class="flex flex-wrap gap-1.5">'+["Cabo danificado","Enferrujada","Quebrado","Desgaste excessivo","Peça faltando","Sem condições de uso"].map(s=>'<button type="button" class="text-xs px-2.5 py-1 rounded-lg bg-gray-100 border border-red-300" onclick="tag(\''+s+'\')">+ '+s+'</button>').join("")+'</div>'+
-  '<textarea id="ds" rows="3" class="inp" oninput="up()" placeholder="Descreva o defeito encontrado *">'+E(it.desc||"")+'</textarea>'+
-  '<select id="ac" class="inp" onchange="up()"><option value="">Providência necessária *</option>'+ACTS.map(a=>'<option '+(it.act===a?"selected":"")+'>'+a+'</option>').join("")+'</select>'+
-  '<div class="grid grid-cols-2 gap-2"><label class="bt bg-gray-800 text-white text-center">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addPh(event)"></label><label class="bt bg-gray-100 border text-center">Galeria<input type="file" accept="image/*" multiple class="hidden" onchange="addPh(event)"></label></div>'+
-  '<div class="grid grid-cols-4 gap-2">'+ph.map((s,i)=>'<div class="relative aspect-square"><img src="'+s+'" class="w-full h-full object-cover rounded-lg border" onclick="zoom('+zp(s)+')"><button class="absolute top-0 right-0 w-6 h-6 rounded-full bg-red-700 text-white text-xs" onclick="rmPh('+i+')">×</button></div>').join("")+'</div></div>';
+  return '<div class="rounded-2xl border-2 border-red-400 bg-red-50 p-3 space-y-3"><div class="font-extrabold text-lg leading-tight text-red-900">Registro de irregularidade (obrigatório)</div>'+
+  '<div class="flex flex-wrap gap-1.5">'+["Cabo danificado","Enferrujada","Quebrado","Desgaste excessivo","Peça faltando","Sem condições de uso"].map(s=>'<button type="button" class="text-base px-3 py-2 rounded-lg bg-gray-100 border border-red-300" onclick="tag(\''+s+'\')">+ '+s+'</button>').join("")+'</div>'+
+  '<textarea id="ds" rows="4" class="inp" style="font-size:1.125rem" oninput="up()" placeholder="Descreva o defeito encontrado *">'+E(it.desc||"")+'</textarea>'+
+  '<select id="ac" class="inp" style="font-size:1.125rem" onchange="up()"><option value="">Providência necessária *</option>'+ACTS.map(a=>'<option '+(it.act===a?"selected":"")+'>'+a+'</option>').join("")+'</select>'+
+  '<div class="grid grid-cols-2 gap-2"><label class="bt bg-gray-800 text-white text-center" style="font-size:1rem">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addPh(event)"></label><label class="bt bg-gray-100 border text-center" style="font-size:1rem">Galeria<input type="file" accept="image/*" multiple class="hidden" onchange="addPh(event)"></label></div>'+
+  '<div class="grid grid-cols-4 gap-2">'+ph.map((s,i)=>'<div class="relative aspect-square"><img src="'+s+'" class="w-full h-full object-cover rounded-lg border" onclick="zoom('+zp(s)+')"><button class="absolute top-0 right-0 w-8 h-8 rounded-full bg-red-700 text-white text-base" onclick="rmPh('+i+')">×</button></div>').join("")+'</div></div>';
 }
 const cur=()=>{const t=cats[d.team][d.idx];return d.items[t.id]||(d.items[t.id]={c:"",desc:"",act:"",ph:[]})};
 function sc(k){const it=cur();it.c=k;if(k!=="IRREGULAR"){it.desc="";it.act="";it.ph=[]}sd();render()}
@@ -183,7 +186,7 @@ function vRep(){
   '<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-gray-50 rounded-xl p-3 text-sm"><div><div class="text-xs text-gray-500">Equipe</div><b>'+E(r.teamName)+'</b></div><div><div class="text-xs text-gray-500">Técnico</div><b>'+E(r.name)+'</b></div><div><div class="text-xs text-gray-500">Cidade</div><b>'+E(r.city)+'</b></div><div><div class="text-xs text-gray-500">Data e horário</div><b>'+fd(r.date)+' '+E(r.time)+'</b></div></div>'+
   '<div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-green-100 p-2"><div class="text-xl font-extrabold text-green-800">'+r.bom+'</div><div class="text-xs font-bold text-green-700">BOM</div></div><div class="rounded-xl bg-red-50 p-2"><div class="text-xl font-extrabold text-red-800">'+r.irr+'</div><div class="text-xs font-bold text-red-700">IRREGULAR</div></div><div class="rounded-xl bg-red-900 p-2"><div class="text-xl font-extrabold text-white">'+r.mis+'</div><div class="text-xs font-bold text-red-100">NÃO POSSUI</div></div></div>'+
   '<div class="space-y-2">'+r.items.map(i=>'<div class="rounded-xl border border-gray-200 p-3 text-sm"><div class="flex justify-between gap-2"><div><b>'+i.n+'. '+E(i.name)+'</b><div class="text-xs text-gray-500">'+E(i.cat)+'</div></div><span class="h-fit text-xs font-extrabold px-2 py-1 rounded-full '+BD[i.c]+'">'+i.c+'</span></div>'+
-  (i.c==="IRREGULAR"?'<div class="mt-1 text-xs"><b>Problema:</b> '+E(i.desc)+'<br><b>Providência:</b> '+E(i.act)+'<div class="flex flex-wrap gap-1.5 mt-1.5">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-14 h-14 object-cover rounded-lg border" onclick="zoom('+zp(s)+')">').join("")+'</div></div>':(i.c==="NÃO POSSUI"?'<div class="mt-1 text-xs"><b>Providência:</b> '+E(i.act)+'</div>':""))+'</div>').join("")+'</div></div>';
+  (i.c==="IRREGULAR"?'<div class="mt-1 text-base"><b>Problema:</b> '+E(i.desc)+'<br><b>Providência:</b> '+E(i.act)+'<div class="flex flex-wrap gap-1.5 mt-1.5">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-14 h-14 object-cover rounded-lg border" onclick="zoom('+zp(s)+')">').join("")+'</div></div>':(i.c==="NÃO POSSUI"?'<div class="mt-1 text-base"><b>Providência:</b> '+E(i.act)+'</div>':""))+'</div>').join("")+'</div></div>';
 }
 
 /* ---------- EXCEL COM FOTOS (ExcelJS) ---------- */
@@ -246,7 +249,7 @@ function card(r){
   const ir=r.items.filter(i=>i.c==="IRREGULAR"),ms=r.items.filter(i=>i.c==="NÃO POSSUI");
   return '<div class="card"><div class="flex flex-wrap justify-between gap-2"><div><b>'+E(r.name)+'</b> <span class="text-xs bg-gray-100 rounded-full px-2 py-0.5">'+E(r.teamName||"sem equipe")+'</span> <span class="text-xs bg-gray-100 rounded-full px-2 py-0.5">'+E(r.city)+'</span><div class="text-xs text-gray-500">'+fd(r.date)+' '+E(r.time)+' • '+E(r.id)+'</div></div>'+
   '<div class="flex gap-1.5 items-center text-xs font-bold"><span class="bg-green-100 text-green-800 rounded px-2 py-1">'+r.bom+' BOM</span><span class="bg-red-100 text-red-800 rounded px-2 py-1">'+r.irr+' IRR</span><span class="bg-red-900 text-white rounded px-2 py-1">'+r.mis+' AUS</span>'+(r.irr+r.mis>0?'<button class="bt bg-green-600 text-white py-1.5" onclick="wa(\''+r.id+'\')">WhatsApp</button>':'')+'<button class="bt bg-gray-800 text-white py-1.5" onclick="view(\''+r.id+'\')">Ver</button><button class="bt bg-gray-100 border border-red-700 text-red-700 py-1.5" onclick="delInsp(\''+r.id+'\')">Excluir</button></div></div>'+
-  ir.map(i=>'<div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-xs"><b>'+E(i.name)+'</b><br>Problema: '+E(i.desc)+'<br>Providência: '+E(i.act)+'<div class="flex gap-1.5 mt-1">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-12 h-12 object-cover rounded" onclick="zoom('+zp(s)+')">').join("")+'</div></div>').join("")+
+  ir.map(i=>'<div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-base"><b>'+E(i.name)+'</b><br>Problema: '+E(i.desc)+'<br>Providência: '+E(i.act)+'<div class="flex gap-1.5 mt-1">'+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-12 h-12 object-cover rounded" onclick="zoom('+zp(s)+')">').join("")+'</div></div>').join("")+
   (ms.length?'<div class="mt-2 p-2 rounded-lg bg-gray-100 border border-gray-300 text-xs"><b>Ausentes:</b> '+ms.map(i=>E(i.name)).join("; ")+'</div>':"")+'</div>';
 }
 let gdel=ls("gc_del",[]);
@@ -270,13 +273,13 @@ function waMsg(r){
 }
 function wa(id){
   const r=(rep&&rep.id===id)?rep:insp.find(x=>x.id===id);if(!r)return;
-  const n=String(cfg.wa||"").replace(/\D/g,"");
+  const n=waNum(cfg.wa);
   window.open("https://wa.me/"+n+"?text="+encodeURIComponent(waMsg(r)),"_blank");
 }
 function openWa(){
   modal('<div class="flex justify-between items-center mb-2"><h3 class="font-extrabold text-lg">Alerta por WhatsApp</h3><button onclick="modal()" class="text-2xl px-2">×</button></div><p class="text-xs text-gray-600 mb-3">Número que recebe os alertas (com 55 + DDD). Se deixar vazio, o WhatsApp pede para escolher o contato ou grupo. As fotos não vão junto na mensagem: ficam no Excel e no painel.</p><form onsubmit="saveWa(event)" class="grid gap-2"><input id="wn" class="inp" inputmode="numeric" placeholder="Ex.: 5516999999999" value="'+E(cfg.wa||"")+'"><button class="bt bg-red-700 text-white">Salvar</button></form>');
 }
-function saveWa(e){e.preventDefault();cfg.wa=$("wn").value.replace(/\D/g,"");sv("gc_cfg",cfg);pushCfg("main");modal();toast("Número salvo","ok")}
+function saveWa(e){e.preventDefault();cfg.wa=waNum($("wn").value);cfg.waV=2;sv("gc_cfg",cfg);pushCfg("main");modal();toast("Número salvo","ok")}
 function view(id){rep=insp.find(x=>x.id===id);if(rep)go("rep")}
 
 /* ---------- CIDADES E TÉCNICOS ---------- */
@@ -323,7 +326,7 @@ function del(i){if(cats[ct].length<=1)return toast("A equipe precisa ter ao meno
 function resetCat(){if(confirm("Restaurar o catálogo padrão? Fotos, nomes e ordem desta equipe serão perdidos.")){cats[ct]=mk();svc(ct);openCat()}}
 
 /* ---------- SINCRONIZAÇÃO DE CONFIGURAÇÕES ---------- */
-const cfgData=n=>n==="main"?{cities:cities,techs:techs,wa:cfg.wa||""}:{items:cats[n.slice(3)]};
+const cfgData=n=>n==="main"?{cities:cities,techs:techs,wa:cfg.wa||"",waV:2}:{items:cats[n.slice(3)]};
 async function pushCfg(n){
   if(!fb||!admin)return;
   try{
@@ -341,7 +344,7 @@ async function pullCfg(){
       const c=x.data();
       if(n==="main"){
         const a=JSON.stringify([cities,techs,cfg.wa||""]);
-        cities=c.cities||cities;techs=c.techs||techs;cfg.wa=c.wa||"";
+        cities=c.cities||cities;techs=c.techs||techs;if(c.waV)cfg.wa=c.wa||"";
         if(a!==JSON.stringify([cities,techs,cfg.wa||""])){ch=true;sv("gc_cities",cities);sv("gc_techs",techs);sv("gc_cfg",cfg)}
       }else{
         const t=n.slice(3);
@@ -365,8 +368,8 @@ function openFb(){
   '<form onsubmit="saveFb(event)" class="grid gap-2">'+f("xk","apiKey",cfg.apiKey)+f("xa","authDomain",cfg.authDomain)+f("xp","projectId",cfg.projectId)+f("xi","appId",cfg.appId)+f("xn","PIN do admin",cfg.pin||"160892")+
   '<div class="flex gap-2 pt-2"><button type="button" class="bt border text-red-800 text-xs" onclick="offFb()">Só modo local</button><button class="bt bg-red-700 text-white flex-1">Salvar e conectar</button></div></form>');
 }
-async function saveFb(e){e.preventDefault();cfg={wa:cfg.wa||"",apiKey:$("xk").value.trim(),authDomain:$("xa").value.trim(),projectId:$("xp").value.trim(),appId:$("xi").value.trim(),pin:$("xn").value.trim()||"160892"};sv("gc_cfg",cfg);modal();await fbInit();toast(fb?"Conectado ao Firebase":"Configuração salva",fb?"ok":"")}
-function offFb(){cfg={pin:cfg.pin||"160892",wa:cfg.wa||"",localOnly:true};sv("gc_cfg",cfg);fb=null;modal();toast("Modo local ativado")}
+async function saveFb(e){e.preventDefault();cfg={wa:cfg.wa||"",waV:2,apiKey:$("xk").value.trim(),authDomain:$("xa").value.trim(),projectId:$("xp").value.trim(),appId:$("xi").value.trim(),pin:$("xn").value.trim()||"160892"};sv("gc_cfg",cfg);modal();await fbInit();toast(fb?"Conectado ao Firebase":"Configuração salva",fb?"ok":"")}
+function offFb(){cfg={pin:cfg.pin||"160892",wa:cfg.wa||"",waV:2,localOnly:true};sv("gc_cfg",cfg);fb=null;modal();toast("Modo local ativado")}
 async function fbInit(){
   if(!cfg.apiKey||!cfg.projectId){fb=null;return}
   try{
