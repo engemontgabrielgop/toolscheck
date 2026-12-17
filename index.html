@@ -55,7 +55,10 @@ const fd=s=>s?s.split("-").reverse().join("/"):"";
 
 let cats={"1":ls("gc_cat_1",null)||mk(),"2":ls("gc_cat_2",null)||mk()};
 let cities=ls("gc_cities",null)||CITIES.slice(),techs=ls("gc_techs",[]);
-let insp=ls("gc_insp",[]),cfg=ls("gc_cfg",{pin:"1234"});
+let insp=ls("gc_insp",[]),cfg=ls("gc_cfg",{pin:"160892"});
+const FBDEF={apiKey:"AIzaSyB9tMaC7XqXqZCGfcWJo2n0hpj7SBFlVFM",authDomain:"toolscheck-engemont.firebaseapp.com",projectId:"toolscheck-engemont",appId:"1:1047714240173:web:6a23364ed0ad5ca0c01824"};
+if(cfg.pin==="1234")cfg.pin="160892";
+if(!cfg.apiKey&&!cfg.localOnly)Object.assign(cfg,FBDEF);
 let d=null,rep=null,v="home",admin=false,ct="1",fb=null;
 let H=Object.assign({team:"",name:"",city:"",other:""},nowD());
 let fl={q:"",team:"",city:"",from:"",to:"",kind:""};
@@ -220,8 +223,8 @@ async function xl(rs,fn){
 }
 
 /* ---------- ADMIN ---------- */
-function askPin(){modal('<h3 class="font-extrabold text-lg mb-2">Acesso administrativo</h3><form onsubmit="chkPin(event)" class="space-y-3"><input id="pn" type="password" class="inp" placeholder="PIN" required><button class="bt bg-red-700 text-white w-full">Entrar</button></form><p class="text-xs text-gray-500 mt-2">PIN inicial: 1234. Altere em Firebase.</p>');setTimeout(()=>$("pn")&&$("pn").focus(),100)}
-function chkPin(e){e.preventDefault();if($("pn").value.trim()===String(cfg.pin||"1234")){admin=true;modal();go("admin")}else toast("PIN incorreto","err")}
+function askPin(){modal('<h3 class="font-extrabold text-lg mb-2">Acesso administrativo</h3><form onsubmit="chkPin(event)" class="space-y-3"><input id="pn" type="password" class="inp" placeholder="PIN" required><button class="bt bg-red-700 text-white w-full">Entrar</button></form><p class="text-xs text-gray-500 mt-2">Acesso restrito ao administrador.</p>');setTimeout(()=>$("pn")&&$("pn").focus(),100)}
+function chkPin(e){e.preventDefault();if($("pn").value.trim()===String(cfg.pin||"160892")){admin=true;modal();go("admin")}else toast("PIN incorreto","err")}
 const fil=()=>insp.filter(r=>(!fl.q||r.name.toLowerCase().includes(fl.q.toLowerCase()))&&(!fl.team||r.team===fl.team)&&(!fl.city||r.city===fl.city)&&(!fl.from||r.date>=fl.from)&&(!fl.to||r.date<=fl.to)&&(fl.kind==="ISS"?r.irr+r.mis>0:fl.kind==="IRR"?r.irr>0:fl.kind==="MIS"?r.mis>0:true));
 function vAdmin(){
   const cs=[...new Set(insp.map(x=>x.city))].sort();
@@ -359,11 +362,11 @@ function openFb(){
   const f=(id,l,val)=>'<div><label class="lb text-xs">'+l+'</label><input id="'+id+'" class="inp text-xs" value="'+E(val||"")+'"></div>';
   modal('<div class="flex justify-between items-center mb-2"><h3 class="font-extrabold text-lg">Firebase (Firestore)</h3><button onclick="modal()" class="text-2xl px-2">×</button></div>'+
   '<p class="text-xs text-gray-600 mb-3">Status: <b>'+(fb?"conectado a "+E(cfg.projectId):"modo local (sem nuvem)")+'</b>. Sem configurar, tudo fica salvo só neste aparelho.</p>'+
-  '<form onsubmit="saveFb(event)" class="grid gap-2">'+f("xk","apiKey",cfg.apiKey)+f("xa","authDomain",cfg.authDomain)+f("xp","projectId",cfg.projectId)+f("xi","appId",cfg.appId)+f("xn","PIN do admin",cfg.pin||"1234")+
+  '<form onsubmit="saveFb(event)" class="grid gap-2">'+f("xk","apiKey",cfg.apiKey)+f("xa","authDomain",cfg.authDomain)+f("xp","projectId",cfg.projectId)+f("xi","appId",cfg.appId)+f("xn","PIN do admin",cfg.pin||"160892")+
   '<div class="flex gap-2 pt-2"><button type="button" class="bt border text-red-800 text-xs" onclick="offFb()">Só modo local</button><button class="bt bg-red-700 text-white flex-1">Salvar e conectar</button></div></form>');
 }
-async function saveFb(e){e.preventDefault();cfg={wa:cfg.wa||"",apiKey:$("xk").value.trim(),authDomain:$("xa").value.trim(),projectId:$("xp").value.trim(),appId:$("xi").value.trim(),pin:$("xn").value.trim()||"1234"};sv("gc_cfg",cfg);modal();await fbInit();toast(fb?"Conectado ao Firebase":"Configuração salva",fb?"ok":"")}
-function offFb(){cfg={pin:cfg.pin||"1234",wa:cfg.wa||""};sv("gc_cfg",cfg);fb=null;modal();toast("Modo local ativado")}
+async function saveFb(e){e.preventDefault();cfg={wa:cfg.wa||"",apiKey:$("xk").value.trim(),authDomain:$("xa").value.trim(),projectId:$("xp").value.trim(),appId:$("xi").value.trim(),pin:$("xn").value.trim()||"160892"};sv("gc_cfg",cfg);modal();await fbInit();toast(fb?"Conectado ao Firebase":"Configuração salva",fb?"ok":"")}
+function offFb(){cfg={pin:cfg.pin||"160892",wa:cfg.wa||"",localOnly:true};sv("gc_cfg",cfg);fb=null;modal();toast("Modo local ativado")}
 async function fbInit(){
   if(!cfg.apiKey||!cfg.projectId){fb=null;return}
   try{

@@ -19,6 +19,8 @@ FIREBASE (banco gratis, sincroniza tudo)
    }
 4. Build > Authentication > Comecar > Metodo de login > Anonimo > Ativar.
 5. Configuracoes do projeto > Seus apps > Web (</>) > registrar > copie apiKey, authDomain, projectId, appId.
-6. No app: Admin (PIN 1234) > Firebase > cole os 4 dados > Salvar e conectar.
+6. No app: Admin (PIN do admin) > Firebase > cole os 4 dados > Salvar e conectar.
    Faca isso no celular do ADM primeiro (ele envia cidades, tecnicos e ferramentas para a nuvem).
 7. Nos celulares dos tecnicos: repita o passo 6 so uma vez (o Admin nao e necessario para ler; precisam apenas dos 4 dados).
+
+OBS: os dados do Firebase (projeto toolscheck-engemont) ja estao dentro do index.html; os tecnicos nao precisam digitar nada.
