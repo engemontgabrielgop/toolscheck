@@ -40,7 +40,7 @@ const TEAMS=[{id:"1",name:"1° atendimento"},{id:"2",name:"2° atendimento"}];
 const TN=id=>(TEAMS.find(t=>t.id===id)||{}).name||"";
 const CITIES=["Araraquara - SP","São Carlos - SP","Ribeirão Preto - SP","Bauru - SP","Araçatuba - SP","Presidente Prudente - SP","Ibitinga - SP","Campinas - SP","São Paulo - SP"];
 const ACTS=["Manutenção corretiva","Substituição imediata da ferramenta","Calibração / aferição técnica","Limpeza, lubrificação ou reparo de peça","Afastamento imediato de uso (risco)"];
-const VERSAO=9;
+const VERSAO=10;
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,x)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?x:v}catch(e){return x}};
@@ -81,7 +81,7 @@ const campoS=(id,rot,ac)=>'<label class="lb">'+rot+'<input id="'+id+'" type="pas
 function vLogin(){
   return '<div class="card space-y-3 mx-auto" style="max-width:440px"><h1 class="text-xl font-extrabold">Entrar</h1>'+(admin?'<p class="text-sm rounded-xl bg-yellow-50 border border-yellow-400 p-3">Você está como Admin neste aparelho. Para fazer uma inspeção, entre com o login de um técnico. O painel será fechado.</p>':"")+
   '<form onsubmit="entraT(event)" class="space-y-3"><label class="lb">Login<input id="ln" class="inp mt-1" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: jsilva" required></label>'+campoS("lp","Senha","current-password")+olho(["lp"])+
-  '<button id="lb" class="bt bg-red-700 text-white w-full text-base">Entrar</button></form><p class="text-sm text-gray-600">Esqueceu a senha? Fale com o coordenador.</p></div>';
+  '<button id="lb" class="bt bg-red-700 text-white w-full text-base">Entrar</button></form><p class="text-sm text-gray-600">Esqueceu a senha? Fale com o coordenador.</p></div><div id="sem" class="mx-auto mt-3" style="max-width:440px">'+(ls("gc_esp",null)?vSem():"")+'</div>';
 }
 function paraOuvir(){if(paraSem)paraSem();paraSem=null;semAo=""}
 /* Lê o cadastro de quem entrou. Devolve false se o acesso foi retirado. */
@@ -90,7 +90,7 @@ async function perfil(){
   if(!p||p.ativo!==true)return false;
   svEu({uid:u.uid,nome:p.nome,nick:p.nick,trocar:p.trocar===true});return true;
 }
-async function foraT(msg){paraOuvir();svEu(null);admin=false;try{await fb.U.signOut(fb.auth)}catch(e){}if(msg)toast(msg,"err")}
+async function foraT(msg){paraOuvir();svEu(null);admin=false;try{await fb.U.signOut(fb.auth)}catch(e){}ouveSem();if(msg)toast(msg,"err")}
 async function entraT(e){
   e.preventDefault();
   if(!fb){fbInit();return toast("Sem conexão com a nuvem. O primeiro acesso precisa de internet.","err")}
@@ -120,20 +120,15 @@ async function trocaS(e){
   if(!logado())return toast("Sem conexão com a nuvem. Tente de novo.","err");
   $("sb").disabled=true;$("sb").textContent="Salvando...";
   try{
-    if($("s0"))await fb.U.reauthenticateWithCredential(uFb(),fb.U.EmailAuthProvider.credential(uFb().email,$("s0").value));
     await fb.U.updatePassword(uFb(),a);
     if(eu.trocar){await tmo(fb.S.updateDoc(fb.S.doc(fb.db,"tecnicos",eu.uid),{trocar:false,trocada:Date.now()}),15000);svEu(Object.assign({},eu,{trocar:false}))}
     modal();render();toast("Senha salva","ok");flush();
   }catch(x){
     const c=x&&x.code||"";
     if(c==="auth/requires-recent-login"){await foraT("Entre de novo para trocar a senha.");return render()}
-    toast($("s0")&&/credential|wrong-password/.test(c)?"A senha atual está errada":c==="auth/weak-password"?"Senha fraca. Escolha outra.":c==="auth/too-many-requests"?"Muitas tentativas. Aguarde alguns minutos.":"Não foi possível salvar. Verifique a internet e tente de novo.","err");
+    toast(c==="auth/weak-password"?"Senha fraca. Escolha outra.":c==="auth/too-many-requests"?"Muitas tentativas. Aguarde alguns minutos.":"Não foi possível salvar. Verifique a internet e tente de novo.","err");
     if($("sb")){$("sb").disabled=false;$("sb").textContent="Salvar senha"}
   }
-}
-function minhaS(){
-  if(!logado())return toast("Para trocar a senha é preciso internet.","err");
-  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Trocar senha</h3><button aria-label="Fechar" onclick="modal()" class="text-2xl px-2">×</button></div><form onsubmit="trocaS(event)" class="space-y-3">'+campoS("s0","Senha atual","current-password")+campoS("s1","Senha nova","new-password")+campoS("s2","Repita a senha nova","new-password")+olho(["s0","s1","s2"])+'<button id="sb" class="bt bg-red-700 text-white w-full">Salvar senha</button></form>');
 }
 async function saiTec(){
   let n=0;try{n=(await idb.fila()).filter(r=>r.login===eu.nick).length}catch(e){}
@@ -222,7 +217,7 @@ function vHome(){
   return '<div class="card space-y-3">'+
   (has?'<div class="rounded-xl bg-red-50 border border-red-200 p-3 text-sm flex flex-wrap items-center justify-between gap-2"><span><b>Rascunho encontrado:</b> '+E(TN(dr.team))+' • '+E(dr.name)+'</span><span class="flex gap-2"><button class="bt bg-red-700 text-white" onclick="resume()">Continuar</button><button class="bt bg-gray-100 border" onclick="delDraft();render()">Descartar</button></span></div>':"")+
   '<div role="group" aria-label="Equipe" class="grid grid-cols-2 gap-2">'+TEAMS.map(t=>'<button type="button" data-t="'+t.id+'" onclick="pick(\''+t.id+'\')" class="bt border-2 '+tcls(t.id)+'">'+t.name+'</button>').join("")+'</div><div class="grid md:grid-cols-3 gap-3">'+
-  '<div class="md:col-span-3 rounded-xl bg-gray-100 border border-gray-300 p-3 flex flex-wrap justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs text-gray-500">Técnico</div><b id="hn" class="break-words">'+E(eu.nome)+'</b></div><div class="flex gap-1.5"><button class="px-2.5 py-2 rounded-lg text-xs font-bold bg-gray-200" onclick="minhaS()">Trocar senha</button><button class="px-2.5 py-2 rounded-lg text-xs font-bold text-red-700" onclick="saiTec()">Sair</button></div></div>'+
+  '<div class="md:col-span-3 rounded-xl bg-gray-100 border border-gray-300 p-3 flex flex-wrap justify-between items-center gap-2"><div class="min-w-0"><div class="text-xs text-gray-500">Técnico</div><b id="hn" class="break-words">'+E(eu.nome)+'</b></div><div class="flex gap-1.5"><button class="px-2.5 py-2 rounded-lg text-xs font-bold text-red-700" onclick="saiTec()">Sair</button></div></div>'+
   '<div><label class="lb">Cidade *</label><select id="hc" class="inp" onchange="colhe();H.placa=\'\';render()"><option value="">Selecione...</option>'+cidDe(H.team).map(c=>'<option '+(H.city===c?"selected":"")+'>'+E(c)+'</option>').join("")+(H.team==="2"?"":'<option value="_" '+(H.city==="_"?"selected":"")+'>Outra cidade...</option>')+'</select><input id="ho" class="inp mt-2 '+(H.city==="_"?"":"hidden")+'" value="'+E(H.other)+'" placeholder="Cidade e UF"></div>'+
   '<div><label class="lb">Veículo *</label>'+placaField()+'</div>'+
   '</div><div class="grid md:grid-cols-3 gap-3 items-end"><div class="grid grid-cols-2 gap-3 md:col-span-2"><div><label class="lb">Data</label><input type="date" id="hd" class="inp" value="'+H.date+'"></div><div><label class="lb">Horário</label><input type="time" step="1" id="ht" class="inp" value="'+H.time+'"></div></div>'+
@@ -239,7 +234,7 @@ function vSem(){
   return '<div class="rounded-xl border p-3 text-sm '+(verm?"bg-red-50 border-red-400 text-red-900":"bg-yellow-50 border-yellow-400 text-yellow-900")+'"><div class="font-extrabold mb-1">Check-list pendente nesta semana</div><div class="grid md:grid-cols-3 gap-x-4 gap-y-0.5">'+
   [...falta].sort((a,b)=>a[0].localeCompare(b[0],"pt-BR")).map(([c,q])=>'<div><b>'+E(c)+'</b> ('+q.map(x=>x+"°").join(" e ")+' atendimento)</div>').join("")+'</div></div>';
 }
-const drSem=()=>{const e=$("sem");if(e)e.innerHTML=vSem()};
+const drSem=()=>{const e=$("sem");if(e)e.innerHTML=ls("gc_esp",null)?vSem():""};
 const cidDe=t=>t==="2"&&esp["2"].length?esp["2"]:cities;
 const cidAtual=()=>H.city==="_"?H.other:H.city;
 const npl=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
@@ -367,7 +362,7 @@ function vRep(){
   const r=rep;
   return '<div class="card space-y-4"><div class="flex items-center justify-between"><img src="'+LOGO+'" class="h-6" alt="Engemont"><span class="text-xs text-gray-500">Tool&#39;s Check PRO</span></div>'+
   '<div class="np flex flex-wrap gap-2 justify-between items-center"><div><div class="text-xs font-bold text-gray-600">Inspeção concluída e salva</div><h1 class="text-xl font-extrabold">Relatório técnico</h1><div class="text-xs text-gray-500">'+E(r.id)+' • '+E(r.teamName)+' <span id="stq">'+(r.store?' • '+E(r.store):'')+'</span></div></div>'+
-  '<div class="flex flex-wrap gap-2"><button class="bt bg-red-700 text-white" onclick="xl([rep],\'checklist_\'+rep.date)">Baixar Excel</button><button class="bt bg-gray-100" onclick="print()">Imprimir / PDF</button><button class="bt bg-gray-800 text-white" onclick="newI()">+ Nova inspeção</button></div></div>'+
+  '<div class="flex flex-wrap gap-2">'+(admin?'<button class="bt bg-red-700 text-white" onclick="xl([rep],\'checklist_\'+rep.date)">Baixar Excel</button><button class="bt bg-gray-100" onclick="print()">Imprimir / PDF</button><button class="bt bg-gray-800 text-white" onclick="rep=null;go(\'admin\')">Voltar ao painel</button>':'<button class="bt bg-gray-800 text-white" onclick="newI()">Tela inicial</button>')+'</div></div>'+
   (r.irr+r.mis>0?'<div class="np rounded-xl border-2 border-red-700 bg-red-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm text-red-900"><b>Alerta:</b> '+r.irr+' irregular(es) e '+r.mis+' ausente(s) nesta inspeção.</div>'+(blk&&blk.r.id===r.id?'<div class="text-sm text-red-900 w-full">Nova inspeção bloqueada até o envio do alerta.</div>'+blkBtns():'<button class="bt bg-green-600 text-white" onclick="wa(\''+r.id+'\')">'+waR()+'</button>')+'</div>':"")+
   '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-gray-50 rounded-xl p-3 text-sm"><div><div class="text-xs text-gray-500">Equipe</div><b>'+E(r.teamName)+'</b></div><div><div class="text-xs text-gray-500">Técnico</div><b>'+E(r.name)+'</b></div><div><div class="text-xs text-gray-500">Cidade</div><b>'+E(r.city)+'</b></div><div><div class="text-xs text-gray-500">Veículo</div><b>'+E(nv(r)||"-")+'</b></div><div><div class="text-xs text-gray-500">Data e horário</div><b>'+fd(r.date)+' '+E(r.time)+'</b></div></div>'+
   '<div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-green-100 p-2"><div class="text-xl font-extrabold text-green-800">'+r.bom+'</div><div class="text-xs font-bold text-green-700">BOM</div></div><div class="rounded-xl bg-red-50 p-2"><div class="text-xl font-extrabold text-red-800">'+r.irr+'</div><div class="text-xs font-bold text-red-700">IRREGULAR</div></div><div class="rounded-xl bg-red-900 p-2"><div class="text-xl font-extrabold text-white">'+r.mis+'</div><div class="text-xs font-bold text-red-100">NÃO POSSUI</div></div></div>'+
@@ -421,11 +416,11 @@ function askPin(){
 const erA=c=>({"auth/too-many-requests":"Muitas tentativas. Aguarde alguns minutos.","auth/network-request-failed":"Sem internet.","auth/operation-not-allowed":"Ative E-mail/senha no Firebase, em Authentication > Método de login."}[c]||"E-mail ou senha incorretos");
 async function entraAdm(e){
   e.preventDefault();$("ab").disabled=true;
-  try{await fb.U.signInWithEmailAndPassword(fb.auth,$("ae").value.trim(),$("as").value);admin=!ehTec(uFb());if(!admin){await foraT("");throw {code:"x"}}paraOuvir();svEu(null);ac=null;modal();await pullCfg();baixaFotos();ouveSem();go("admin")}
+  try{await fb.U.signInWithEmailAndPassword(fb.auth,$("ae").value.trim(),$("as").value);admin=!ehTec(uFb());if(!admin){await foraT("");throw {code:"x"}}paraOuvir();svEu(null);ac=null;modal();await pullCfg();baixaFotos();ouveSem();go("admin");pushPub()}
   catch(x){toast(erA(x&&x.code),"err");if($("ab"))$("ab").disabled=false}
 }
 async function esqueci(){const m=$("ae").value.trim();if(!m)return toast("Digite o e-mail primeiro","err");try{await fb.U.sendPasswordResetEmail(fb.auth,m)}catch(x){if(x&&x.code==="auth/network-request-failed")return toast("Sem internet.","err")}toast("Se o e-mail estiver cadastrado, o link de nova senha foi enviado","ok")}
-async function saiAdm(){try{await fb.U.signOut(fb.auth)}catch(e){}admin=false;antigas="";ac=null;svEu(null);paraOuvir();newI()}
+async function saiAdm(){try{await fb.U.signOut(fb.auth)}catch(e){}admin=false;antigas="";ac=null;svEu(null);paraOuvir();newI();ouveSem();pullPub()}
 const fil=()=>insp.filter(r=>(!fl.q||r.name.toLowerCase().includes(fl.q.toLowerCase())||(npl(fl.q)&&npl((r.modelo||"")+(r.placa||"")).includes(npl(fl.q))))&&(!fl.team||r.team===fl.team)&&(!fl.city||r.city===fl.city)&&(!fl.from||r.date>=fl.from)&&(!fl.to||r.date<=fl.to)&&(fl.kind==="ISS"?r.irr+r.mis>0:fl.kind==="IRR"?r.irr>0:fl.kind==="MIS"?r.mis>0:true));
 const D30=()=>maisD(nowD().date,-30);
 let antigas="",semSel=0,flAb=false;
@@ -786,8 +781,23 @@ async function pushCfg(n){
   try{
     if(n!=="main"){await subFotos(n.slice(3));svLocal(n.slice(3))}
     const c=JSON.parse(JSON.stringify(cfgData(n)));c.updatedAt=Date.now();
-    await tmo(fb.S.setDoc(fb.S.doc(fb.db,"config",n),c));
+    await tmo(fb.S.setDoc(fb.S.doc(fb.db,"config",n),c));if(n==="main")await pushPub();
   }catch(e){toast("Falha ao enviar para a nuvem. Verifique a internet.","err")}
+}
+/* Cidades que entregam toda semana, lidas antes do login. */
+async function pullPub(){
+  if(!fb)return;
+  try{
+    const x=await tmo(fb.S.getDoc(fb.S.doc(fb.db,"publico","cidades")));if(!x.exists())return;
+    const n={"1":x.data().a1||[],"2":x.data().a2||[]};if(JSON.stringify(n)!==JSON.stringify(ls("gc_esp",null))){esp=n;sv("gc_esp",esp)}drSem();
+  }catch(e){}
+}
+async function pushPub(){
+  if(!fb||!admin)return;
+  try{
+    const f=fb.S.doc(fb.db,"publico","cidades"),n={a1:esp["1"],a2:esp["2"]},x=await tmo(fb.S.getDoc(f));
+    if(!x.exists()||JSON.stringify([x.data().a1,x.data().a2])!==JSON.stringify([n.a1,n.a2]))await tmo(fb.S.setDoc(f,n));
+  }catch(e){if(e&&e.code==="permission-denied")toast("Publique as regras novas do Firebase para a lista de pendentes aparecer na primeira tela.","err")}
 }
 async function pullCfg(){
   if(!fb||!logado())return false;let ch=false;
@@ -813,7 +823,7 @@ async function pullCfg(){
   }
   return ch;
 }
-document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&fb){const antes=JSON.stringify(eu);if(!eu&&!admin)return;if(!await confere()){if(v==="home")render();return}if(antes!==JSON.stringify(eu)&&v==="home"&&!d){colhe();render()}const ch=await pullCfg();baixaFotos();ouveSem();flush();if(ch&&v==="home"&&!d){colhe();render()}else drSem()}});
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&fb){const antes=JSON.stringify(eu);if(!eu&&!admin){ouveSem();return pullPub()}if(!await confere()){if(v==="home")render();return}if(antes!==JSON.stringify(eu)&&v==="home"&&!d){colhe();render()}const ch=await pullCfg();baixaFotos();ouveSem();flush();if(ch&&v==="home"&&!d){colhe();render()}else drSem()}});
 addEventListener("online",()=>fb?flush():fbInit());
 
 /* ---------- FIREBASE (banco gratuito) ---------- */
@@ -827,7 +837,7 @@ async function fbInit(){
     await new Promise(ok=>{const p=U.onAuthStateChanged(auth,()=>{setTimeout(()=>p&&p());ok()},ok)});
     fb={db:S.getFirestore(app),S:S,U:U,A:A,auth:auth};
     admin=!!auth.currentUser&&!auth.currentUser.isAnonymous&&!ehTec(auth.currentUser);if(admin)svEu(null);
-    const antes=JSON.stringify(eu),ok=await confere(),ch=ok&&await pullCfg();if(ok){baixaFotos();ouveSem();flush()}
+    const antes=JSON.stringify(eu),ok=await confere(),ch=ok&&await pullCfg();ouveSem();if(ok){baixaFotos();flush()}else pullPub();if(admin)pushPub();
     if(v==="admin"||((ch||antes!==JSON.stringify(eu)||admin)&&v==="home"&&!d)){if(!$("ln")||!$("ln").value){colhe();render()}}
   }catch(x){fb=null;toast("Sem conexão com a nuvem. O check-list fica salvo no aparelho.","err")}
   ligando=false;
@@ -835,7 +845,7 @@ async function fbInit(){
 /* Cidades que já entregaram na semana: todos os aparelhos acompanham ao vivo. */
 let paraSem=null,semAo="";
 function ouveSem(){
-  const s=semOf(nowD().date);if(!fb||!logado()||semAo===s)return;
+  const s=semOf(nowD().date);if(!fb||semAo===s)return;
   if(paraSem)paraSem();semAo=s;
   paraSem=fb.S.onSnapshot(fb.S.query(fb.S.collection(fb.db,"semana"),fb.S.where("sem","==",s)),x=>{if(x.metadata&&x.metadata.fromCache&&!x.docs.length)return;sem={s:s,f:x.docs.map(y=>y.id)};sv("gc_sem",sem);drSem()},()=>{semAo="";setTimeout(ouveSem,15000)});
 }
