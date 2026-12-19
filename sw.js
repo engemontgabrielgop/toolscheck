@@ -1,5 +1,5 @@
 // Tool's Check PRO: busca sempre a versão nova na internet; sem internet, usa a cópia salva.
-const CACHE = "toolscheck-v4";
+const CACHE = "toolscheck-v6";
 const PREFIXO = "toolscheck-";
 const CDN = ["cdn.tailwindcss.com", "cdn.jsdelivr.net", "www.gstatic.com"];
 
