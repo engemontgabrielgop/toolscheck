@@ -18,18 +18,15 @@ body{background:#e5e7eb;-webkit-tap-highlight-color:transparent;font-family:syst
 .bt{padding:.75rem 1rem;border-radius:.75rem;font-weight:700;font-size:.875rem;cursor:pointer}
 .card{background:#f3f4f6;border-radius:1rem;border:1px solid #e5e7eb;padding:1rem}
 .rod{padding-bottom:env(safe-area-inset-bottom)}@media print{.rod{position:static!important}}
-.nome{display:block;height:17px;width:auto;max-width:100%}
+.nome{display:block;height:15px;width:auto;min-width:0;flex:0 1 auto}@media(min-width:640px){.nome{height:17px}}
 @media print{.np{display:none!important}body{background:#fff}}
 </style>
 </head>
 <body class="min-h-screen flex flex-col text-gray-900">
 <header class="bg-gray-100 border-b-4 border-red-700 sticky top-0 z-40">
-  <div class="max-w-4xl mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+  <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
     <svg viewBox="0 0 529.6 27" role="img" aria-label="Tool's Check PRO" class="nome"><g fill="none" stroke="#1f2937" stroke-width="7.6"><path transform="translate(0 0)" d="M0 3.8H36M18 3.8V27"/><path transform="translate(40 0)" d="M8.6 3.8H28.4A4.8 4.8 0 0 1 33.2 8.6V18.4A4.8 4.8 0 0 1 28.4 23.2H8.6A4.8 4.8 0 0 1 3.8 18.4V8.6A4.8 4.8 0 0 1 8.6 3.8Z"/><path transform="translate(81 0)" d="M8.6 3.8H28.4A4.8 4.8 0 0 1 33.2 8.6V18.4A4.8 4.8 0 0 1 28.4 23.2H8.6A4.8 4.8 0 0 1 3.8 18.4V8.6A4.8 4.8 0 0 1 8.6 3.8Z"/><path transform="translate(122 0)" d="M3.8 0V18.4A4.8 4.8 0 0 0 8.6 23.2H33"/><path transform="translate(159 0)" d="M3.8 0V10"/><path transform="translate(171 0)" d="M35 3.8H8.65A4.85 4.85 0 0 0 8.65 13.5H27.35A4.85 4.85 0 0 1 27.35 23.2H1"/></g><g fill="none" stroke="#b91c1c" stroke-width="7.6"><path transform="translate(223 0)" d="M35 3.8H8.6A4.8 4.8 0 0 0 3.8 8.6V18.4A4.8 4.8 0 0 0 8.6 23.2H35"/><path transform="translate(262 0)" d="M3.8 0V27M32.2 0V27M3.8 13.5H32.2"/><path transform="translate(302 0)" d="M35 3.8H8.6A4.8 4.8 0 0 0 3.8 8.6V18.4A4.8 4.8 0 0 0 8.6 23.2H35M3.8 13.5H27"/><path transform="translate(341 0)" d="M35 3.8H8.6A4.8 4.8 0 0 0 3.8 8.6V18.4A4.8 4.8 0 0 0 8.6 23.2H35"/><path transform="translate(380 0)" d="M3.8 0V27M3.8 13.5H13M35 -2.5L13.5 13.5L35 29.5"/></g><rect x="432" width="97.6" height="27" rx="5" fill="#b91c1c"/><g fill="none" stroke="#fff" stroke-width="7.6" transform="translate(441 4.3) scale(.68)"><path transform="translate(0 0)" d="M3.8 27V3.8H27.4A4.8 4.8 0 0 1 32.2 8.6V11.9A4.8 4.8 0 0 1 27.4 16.7H3.8"/><path transform="translate(40 0)" d="M3.8 27V3.8H27.4A4.8 4.8 0 0 1 32.2 8.6V11.2A4.8 4.8 0 0 1 27.4 16H11M21 16L32 27.5"/><path transform="translate(80 0)" d="M8.6 3.8H28.4A4.8 4.8 0 0 1 33.2 8.6V18.4A4.8 4.8 0 0 1 28.4 23.2H8.6A4.8 4.8 0 0 1 3.8 18.4V8.6A4.8 4.8 0 0 1 8.6 3.8Z"/></g></svg>
-    <div class="np flex gap-1.5 shrink-0 ml-auto">
-      <button id="hT" onclick="go(d?'insp':'home')">Técnico</button>
-      <button id="hA" onclick="admin?go('admin'):askPin()">Admin</button>
-    </div>
+    <button id="hB" class="np shrink-0 flex items-center justify-center gap-2 font-bold text-sm bg-white border border-gray-300 text-gray-700 rounded-xl h-10 px-2.5 sm:px-3.5" onclick="topo()"></button>
   </div>
 </header>
 <main id="app" class="flex-1 w-full max-w-4xl mx-auto p-4"></main>
@@ -44,7 +41,7 @@ const TN=id=>(TEAMS.find(t=>t.id===id)||{}).name||"";
 const DEF=[["Explosímetro / detector de gases","Segurança"],["Manômetro digital / teste de estanqueidade","Ensaio de pressão"],["Chave grifo 14\" e 18\"","Tubulação metálica"],["Rosqueadeira manual","Tubulação metálica"],["Cortador de tubos","Corte"],["Maçarico de brasagem","Junção"],["Termofusora PEAD","Redes PEAD"],["Torquímetro","Aperto controlado"],["Multímetro digital CAT III","Instrumentação"],["Flangeador e alargador","Conformação"],["Jogo de chaves fixas, estrela e Allen","Montagem geral"],["EPIs (óculos, luvas, calçado)","EPI"]];
 const CITIES=["Araraquara - SP","São Carlos - SP","Ribeirão Preto - SP","Bauru - SP","Araçatuba - SP","Presidente Prudente - SP","Ibitinga - SP","Campinas - SP","São Paulo - SP"];
 const ACTS=["Manutenção corretiva","Substituição imediata da ferramenta","Calibração / aferição técnica","Limpeza, lubrificação ou reparo de peça","Afastamento imediato de uso (risco)"];
-const VERSAO=5;
+const VERSAO=7;
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,x)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?x:v}catch(e){return x}};
@@ -53,14 +50,22 @@ const mk=()=>DEF.map((x,i)=>({id:"t"+i,name:x[0],cat:x[1]}));
 const nowD=()=>{const n=new Date(),p=x=>String(x).padStart(2,"0");return{date:n.getFullYear()+"-"+p(n.getMonth()+1)+"-"+p(n.getDate()),time:p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds())}};
 const fd=s=>s?s.split("-").reverse().join("/"):"";
 
-let cats={"1":ls("gc_cat_1",null)||mk(),"2":ls("gc_cat_2",null)||mk()};
+/* ---------- LISTA E DESENHOS ---------- */
+const DES={"det": "<rect x=\"17\" y=\"12\" width=\"26\" height=\"42\" rx=\"5\" fill=\"#f59e0b\"/><rect x=\"21\" y=\"17\" width=\"18\" height=\"14\" rx=\"2\" fill=\"#bbf7d0\"/><text x=\"30\" y=\"27\" font-size=\"7\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">LEL</text><circle cx=\"25\" cy=\"38\" r=\"3\" fill=\"#374151\"/><circle cx=\"35\" cy=\"38\" r=\"3\" fill=\"#374151\"/><circle cx=\"30\" cy=\"46\" r=\"3\" fill=\"#dc2626\"/><rect x=\"27\" y=\"5\" width=\"6\" height=\"8\" rx=\"2\" fill=\"#374151\"/>", "m100": "<rect x=\"26\" y=\"44\" width=\"8\" height=\"11\" rx=\"2\" fill=\"#9ca3af\"/><rect x=\"22\" y=\"42\" width=\"16\" height=\"5\" rx=\"2\" fill=\"#374151\"/><circle cx=\"30\" cy=\"25\" r=\"20\" fill=\"#374151\"/><circle cx=\"30\" cy=\"25\" r=\"17\" fill=\"#f3f4f6\"/><rect x=\"16\" y=\"17\" width=\"28\" height=\"12\" rx=\"2\" fill=\"#bbf7d0\"/><text x=\"30\" y=\"26.5\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">100</text><text x=\"30\" y=\"37\" font-size=\"6.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">mbar</text>", "m1000": "<rect x=\"26\" y=\"44\" width=\"8\" height=\"11\" rx=\"2\" fill=\"#9ca3af\"/><rect x=\"22\" y=\"42\" width=\"16\" height=\"5\" rx=\"2\" fill=\"#374151\"/><circle cx=\"30\" cy=\"25\" r=\"20\" fill=\"#374151\"/><circle cx=\"30\" cy=\"25\" r=\"17\" fill=\"#f3f4f6\"/><rect x=\"16\" y=\"17\" width=\"28\" height=\"12\" rx=\"2\" fill=\"#bbf7d0\"/><text x=\"30\" y=\"26.5\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">1000</text><text x=\"30\" y=\"37\" font-size=\"6.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">mbar</text>", "m6": "<rect x=\"26\" y=\"44\" width=\"8\" height=\"11\" rx=\"2\" fill=\"#9ca3af\"/><rect x=\"22\" y=\"42\" width=\"16\" height=\"5\" rx=\"2\" fill=\"#374151\"/><circle cx=\"30\" cy=\"25\" r=\"20\" fill=\"#374151\"/><circle cx=\"30\" cy=\"25\" r=\"17\" fill=\"#f3f4f6\"/><rect x=\"16\" y=\"17\" width=\"28\" height=\"12\" rx=\"2\" fill=\"#bbf7d0\"/><text x=\"30\" y=\"26.5\" font-size=\"9.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">6.0</text><text x=\"30\" y=\"37\" font-size=\"6.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">bar</text>", "an4": "<rect x=\"17\" y=\"12\" width=\"26\" height=\"42\" rx=\"5\" fill=\"#1d4ed8\"/><rect x=\"21\" y=\"17\" width=\"18\" height=\"14\" rx=\"2\" fill=\"#bbf7d0\"/><text x=\"30\" y=\"27\" font-size=\"7\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">4G</text><circle cx=\"25\" cy=\"38\" r=\"3\" fill=\"#374151\"/><circle cx=\"35\" cy=\"38\" r=\"3\" fill=\"#374151\"/><circle cx=\"30\" cy=\"46\" r=\"3\" fill=\"#dc2626\"/><rect x=\"27\" y=\"5\" width=\"6\" height=\"8\" rx=\"2\" fill=\"#374151\"/>", "ch4": "<rect x=\"17\" y=\"12\" width=\"26\" height=\"42\" rx=\"5\" fill=\"#374151\"/><rect x=\"21\" y=\"17\" width=\"18\" height=\"14\" rx=\"2\" fill=\"#bbf7d0\"/><text x=\"30\" y=\"27\" font-size=\"7\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#374151\">CH4</text><circle cx=\"25\" cy=\"38\" r=\"3\" fill=\"#374151\"/><circle cx=\"35\" cy=\"38\" r=\"3\" fill=\"#374151\"/><circle cx=\"30\" cy=\"46\" r=\"3\" fill=\"#dc2626\"/><rect x=\"27\" y=\"5\" width=\"6\" height=\"8\" rx=\"2\" fill=\"#374151\"/>", "lant": "<g transform=\"rotate(-25 30 30)\"><rect x=\"6\" y=\"23\" width=\"30\" height=\"14\" rx=\"4\" fill=\"#f59e0b\"/><path d=\"M36 19h10v22H36z\" fill=\"#374151\"/><path d=\"M46 21l8-3v24l-8-3z\" fill=\"#fde68a\"/><rect x=\"14\" y=\"20\" width=\"8\" height=\"4\" rx=\"2\" fill=\"#374151\"/></g>", "ext": "<path d=\"M18 24q0-7 11 -7t11 7v29q0 3-3 3h-16q-3 0-3-3z\" fill=\"#dc2626\"/><rect x=\"26.5\" y=\"11\" width=\"5\" height=\"6\" rx=\"2\" fill=\"#374151\"/><rect x=\"21\" y=\"30\" width=\"16\" height=\"12\" rx=\"1\" fill=\"#fff\"/><text x=\"29\" y=\"38.5\" font-size=\"6.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#dc2626\">ABC</text><rect x=\"24\" y=\"8\" width=\"16\" height=\"4\" rx=\"2\" fill=\"#374151\"/><path d=\"M36 12q12 2 10 18v6\" fill=\"none\" stroke=\"#374151\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M43 36h6l1.5 8h-9z\" fill=\"#374151\"/>", "kit": "<rect x=\"8\" y=\"18\" width=\"44\" height=\"34\" rx=\"6\" fill=\"#dc2626\"/><path d=\"M22 18v-5h16v5\" fill=\"none\" stroke=\"#374151\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"30\" cy=\"35\" r=\"11\" fill=\"#fff\"/><rect x=\"27.5\" y=\"27\" width=\"5\" height=\"16\" rx=\"1\" fill=\"#dc2626\"/><rect x=\"22\" y=\"32.5\" width=\"16\" height=\"5\" rx=\"1\" fill=\"#dc2626\"/>", "val": "<g transform=\"rotate(0 30 30)\"><rect x=\"27.5\" y=\"14\" width=\"5\" height=\"36\" rx=\"2\" fill=\"#374151\"/><rect x=\"15\" y=\"9\" width=\"30\" height=\"6\" rx=\"3\" fill=\"#374151\"/><path d=\"M24 48h12v8H24z\" fill=\"#9ca3af\"/><path d=\"M27 50h6v6h-6z\" fill=\"#f9fafb\"/></g>", "braco": "<g transform=\"rotate(-35 30 30)\"><rect x=\"8\" y=\"27\" width=\"38\" height=\"6\" rx=\"3\" fill=\"#9ca3af\"/><rect x=\"6\" y=\"25.5\" width=\"18\" height=\"9\" rx=\"4\" fill=\"#374151\"/><path d=\"M44 22h9v16h-9z\" fill=\"#374151\"/><rect x=\"46\" y=\"38\" width=\"5\" height=\"5\" rx=\"1\" fill=\"#9ca3af\"/></g>", "mala": "<rect x=\"7\" y=\"24\" width=\"46\" height=\"27\" rx=\"4\" fill=\"#374151\"/><rect x=\"7\" y=\"24\" width=\"46\" height=\"8\" rx=\"4\" fill=\"#dc2626\"/><path d=\"M21 24v-7h18v7\" fill=\"none\" stroke=\"#374151\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"26\" y=\"29\" width=\"8\" height=\"7\" rx=\"1.5\" fill=\"#f59e0b\"/>", "ingl": "<g transform=\"rotate(28 30 30)\"><rect x=\"26\" y=\"22\" width=\"8\" height=\"33\" rx=\"4\" fill=\"#9ca3af\"/><path d=\"M17 8l6-4v9h7v5l11-3v6c-3 5-8 7-13 6-7-1-12-9-11-19z\" fill=\"#9ca3af\"/><path d=\"M33 4l7 2v7h-7z\" fill=\"#d1d5db\"/><rect x=\"25.5\" y=\"18\" width=\"9\" height=\"4\" rx=\"1\" fill=\"#374151\"/><circle cx=\"30\" cy=\"50\" r=\"2\" fill=\"#fff\"/></g>", "martelo": "<g transform=\"rotate(18 30 30)\"><rect x=\"27\" y=\"20\" width=\"6\" height=\"36\" rx=\"3\" fill=\"#92400e\"/><rect x=\"17\" y=\"9\" width=\"24\" height=\"11\" rx=\"3\" fill=\"#9ca3af\"/><circle cx=\"18\" cy=\"14.5\" r=\"7\" fill=\"#9ca3af\"/><rect x=\"38\" y=\"8\" width=\"6\" height=\"13\" rx=\"2\" fill=\"#374151\"/></g>", "univ": "<path d=\"M26 32C20 40 18 46 19 55\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 32C40 40 42 46 41 55\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M22 30V9q0-5 7-5v26zM38 30V9q0-5-7-5v26z\" fill=\"#9ca3af\"/><path d=\"M29 8v12M31 8v12\" fill=\"none\" stroke=\"#374151\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"30\" cy=\"29\" r=\"5\" fill=\"#374151\"/><circle cx=\"30\" cy=\"29\" r=\"2\" fill=\"#d1d5db\"/>", "bico": "<path d=\"M26 32C20 40 18 46 19 55\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 32C40 40 42 46 41 55\" fill=\"none\" stroke=\"#1d4ed8\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M24 30L28 3h1.4v27zM36 30L32 3h-1.4v27z\" fill=\"#9ca3af\"/><path d=\"M30 5v20\" fill=\"none\" stroke=\"#374151\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"30\" cy=\"29\" r=\"5\" fill=\"#374151\"/><circle cx=\"30\" cy=\"29\" r=\"2\" fill=\"#d1d5db\"/>", "corte": "<path d=\"M26 32C20 40 18 46 19 55\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M34 32C40 40 42 46 41 55\" fill=\"none\" stroke=\"#16a34a\" stroke-width=\"6.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19 27q-1-14 10-19v22zM41 27q1-14-10-19v22z\" fill=\"#9ca3af\"/><path d=\"M30 10v14\" fill=\"none\" stroke=\"#374151\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"30\" cy=\"29\" r=\"5\" fill=\"#374151\"/><circle cx=\"30\" cy=\"29\" r=\"2\" fill=\"#d1d5db\"/>", "press": "<path d=\"M24 30L14 54\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M33 32l5 22\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 32l2-18q1-7 10-8l1 8-4 4v14z\" fill=\"#9ca3af\"/><path d=\"M43 10l-9-2 0 8-2 4 3 10 8-8z\" fill=\"#374151\"/><circle cx=\"29\" cy=\"30\" r=\"4\" fill=\"#374151\"/><path d=\"M14 55v3\" fill=\"none\" stroke=\"#374151\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "grifo": "<g transform=\"rotate(28 30 30)\"><rect x=\"26\" y=\"24\" width=\"8\" height=\"32\" rx=\"3\" fill=\"#dc2626\"/><path d=\"M24 24h14V10h-5v6h-9z\" fill=\"#374151\"/><path d=\"M22 4h16a3 3 0 0 1 3 3v3H22z\" fill=\"#9ca3af\"/><rect x=\"24\" y=\"17\" width=\"12\" height=\"3\" rx=\"1\" fill=\"#d1d5db\"/><path d=\"M24 10h10M25 20h10\" fill=\"none\" stroke=\"#374151\" stroke-width=\"1.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>", "trena": "<rect x=\"9\" y=\"14\" width=\"34\" height=\"34\" rx=\"8\" fill=\"#f59e0b\"/><circle cx=\"26\" cy=\"31\" r=\"10\" fill=\"#374151\"/><text x=\"26\" y=\"34\" font-size=\"8\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#fff\">5m</text><rect x=\"43\" y=\"41\" width=\"12\" height=\"5\" rx=\"1\" fill=\"#fde047\"/><path d=\"M47 41v3M51 41v3\" fill=\"none\" stroke=\"#374151\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"53\" y=\"40\" width=\"2.5\" height=\"9\" rx=\"1\" fill=\"#9ca3af\"/>", "escova": "<g transform=\"rotate(-18 30 30)\"><rect x=\"4\" y=\"25\" width=\"52\" height=\"8\" rx=\"3\" fill=\"#92400e\"/><path d=\"M27 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M30 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M33 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M39 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M42 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M45 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M48 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M51 33v9\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>", "comb": "<rect x=\"10.5\" y=\"15\" width=\"5\" height=\"24\" rx=\"2.5\" fill=\"#9ca3af\"/><path d=\"M8 12a5 5 0 1 0 10 0\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"13\" cy=\"42\" r=\"5\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"4\"/><rect x=\"28\" y=\"18\" width=\"4\" height=\"20\" rx=\"2\" fill=\"#9ca3af\"/><path d=\"M26 15a4 4 0 1 0 8 0\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"30\" cy=\"40.4\" r=\"4\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"3.2\"/><rect x=\"43.35\" y=\"21\" width=\"3.3\" height=\"15\" rx=\"1.65\" fill=\"#9ca3af\"/><path d=\"M41.7 18a3.3 3.3 0 1 0 6.6 0\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2.64\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"45\" cy=\"37.98\" r=\"3.3\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2.64\"/>", "f1": "<g transform=\"rotate(-45 30 30)\"><rect x=\"8\" y=\"25\" width=\"21\" height=\"10\" rx=\"5\" fill=\"#dc2626\"/><rect x=\"12\" y=\"27\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"12\" y=\"31\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"29\" y=\"28.2\" width=\"18\" height=\"3.6\" rx=\"1\" fill=\"#9ca3af\"/><path d=\"M46 27h7v6h-7z\" fill=\"#9ca3af\"/></g>", "f2": "<g transform=\"rotate(-45 30 30)\"><rect x=\"8\" y=\"25\" width=\"21\" height=\"10\" rx=\"5\" fill=\"#1d4ed8\"/><rect x=\"12\" y=\"27\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"12\" y=\"31\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"29\" y=\"28.2\" width=\"18\" height=\"3.6\" rx=\"1\" fill=\"#9ca3af\"/><path d=\"M46 27h7v6h-7z\" fill=\"#9ca3af\"/></g>", "f3": "<g transform=\"rotate(-45 30 30)\"><rect x=\"8\" y=\"25\" width=\"21\" height=\"10\" rx=\"5\" fill=\"#16a34a\"/><rect x=\"12\" y=\"27\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"12\" y=\"31\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"29\" y=\"28.2\" width=\"18\" height=\"3.6\" rx=\"1\" fill=\"#9ca3af\"/><path d=\"M46 27h7v6h-7z\" fill=\"#9ca3af\"/></g>", "f4": "<g transform=\"rotate(-45 30 30)\"><rect x=\"8\" y=\"25\" width=\"21\" height=\"10\" rx=\"5\" fill=\"#f59e0b\"/><rect x=\"12\" y=\"27\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"12\" y=\"31\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"29\" y=\"28.2\" width=\"18\" height=\"3.6\" rx=\"1\" fill=\"#9ca3af\"/><path d=\"M46 27h7v6h-7z\" fill=\"#9ca3af\"/></g>", "p1": "<g transform=\"rotate(-45 30 30)\"><rect x=\"8\" y=\"25\" width=\"21\" height=\"10\" rx=\"5\" fill=\"#dc2626\"/><rect x=\"12\" y=\"27\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"12\" y=\"31\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"29\" y=\"28.2\" width=\"17\" height=\"3.6\" rx=\"1\" fill=\"#9ca3af\"/><path d=\"M45 27.5l5 0 4 2.5-4 2.5-5 0z\" fill=\"#374151\"/><path d=\"M47 30h5\" fill=\"none\" stroke=\"#d1d5db\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>", "p2": "<g transform=\"rotate(-45 30 30)\"><rect x=\"8\" y=\"25\" width=\"21\" height=\"10\" rx=\"5\" fill=\"#1d4ed8\"/><rect x=\"12\" y=\"27\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"12\" y=\"31\" width=\"13\" height=\"1.6\" rx=\"2\" fill=\"#ffffff66\"/><rect x=\"29\" y=\"28.2\" width=\"17\" height=\"3.6\" rx=\"1\" fill=\"#9ca3af\"/><path d=\"M45 27.5l5 0 4 2.5-4 2.5-5 0z\" fill=\"#374151\"/><path d=\"M47 30h5\" fill=\"none\" stroke=\"#d1d5db\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g>", "allen": "<path d=\"M12 12V52H12M12 12h42\" fill=\"none\" stroke=\"#374151\" stroke-width=\"7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M21 18V52H21M21 18h33.9\" fill=\"none\" stroke=\"#374151\" stroke-width=\"5.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M29 24V52H29M29 24h26.7\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"4.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 30V52H36M36 30h20.4\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "soq": "<rect x=\"6\" y=\"16\" width=\"48\" height=\"30\" rx=\"4\" fill=\"#374151\"/><circle cx=\"16\" cy=\"31\" r=\"7.5\" fill=\"#d1d5db\"/><path d=\"M11.875 31l2.1 -3.75h4.125l2.1 3.75-2.1 3.75h-4.125z\" fill=\"#374151\"/><circle cx=\"30\" cy=\"31\" r=\"6.3\" fill=\"#d1d5db\"/><path d=\"M26.535 31l1.764 -3.15h3.4650000000000003l1.764 3.15-1.764 3.15h-3.4650000000000003z\" fill=\"#374151\"/><circle cx=\"43\" cy=\"31\" r=\"5\" fill=\"#d1d5db\"/><path d=\"M40.25 31l1.4000000000000001 -2.5h2.75l1.4000000000000001 2.5-1.4000000000000001 2.5h-2.75z\" fill=\"#374151\"/><rect x=\"22\" y=\"12\" width=\"16\" height=\"5\" rx=\"2\" fill=\"#dc2626\"/>", "serra": "<path d=\"M8 38V18H50V38\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"6\" y=\"38\" width=\"46\" height=\"3.5\" rx=\"0\" fill=\"#9ca3af\"/><path d=\"M10 41.5l1.8 3 1.8-3M13.8 41.5l1.8 3 1.8-3M17.6 41.5l1.8 3 1.8-3M21.4 41.5l1.8 3 1.8-3M25.2 41.5l1.8 3 1.8-3M29 41.5l1.8 3 1.8-3M32.8 41.5l1.8 3 1.8-3M36.599999999999994 41.5l1.8 3 1.8-3M40.4 41.5l1.8 3 1.8-3M44.199999999999996 41.5l1.8 3 1.8-3M48 41.5l1.8 3 1.8-3\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"2\" y=\"32\" width=\"10\" height=\"18\" rx=\"4\" fill=\"#374151\"/>", "marreta": "<g transform=\"rotate(18 30 30)\"><rect x=\"27\" y=\"24\" width=\"6\" height=\"32\" rx=\"3\" fill=\"#92400e\"/><rect x=\"14\" y=\"8\" width=\"32\" height=\"16\" rx=\"4\" fill=\"#b45309\"/><rect x=\"14\" y=\"8\" width=\"6\" height=\"16\" rx=\"3\" fill=\"#d97706\"/><rect x=\"40\" y=\"8\" width=\"6\" height=\"16\" rx=\"3\" fill=\"#d97706\"/></g>", "torx": "<rect x=\"9\" y=\"32\" width=\"8\" height=\"22\" rx=\"3.5\" fill=\"#dc2626\"/><rect x=\"11.6\" y=\"14\" width=\"2.8\" height=\"19\" rx=\"0\" fill=\"#9ca3af\"/><path d=\"M13 6l1.7 3.2 3.4 0-1.7 3.2 1.7 3.2-3.4 0-1.7 3-1.7-3-3.4 0 1.7-3.2-1.7-3.2 3.4 0z\" fill=\"#374151\"/><rect x=\"20\" y=\"32\" width=\"8\" height=\"22\" rx=\"3.5\" fill=\"#1d4ed8\"/><rect x=\"22.6\" y=\"17\" width=\"2.8\" height=\"16\" rx=\"0\" fill=\"#9ca3af\"/><path d=\"M24 9l1.7 3.2 3.4 0-1.7 3.2 1.7 3.2-3.4 0-1.7 3-1.7-3-3.4 0 1.7-3.2-1.7-3.2 3.4 0z\" fill=\"#374151\"/><rect x=\"31\" y=\"32\" width=\"8\" height=\"22\" rx=\"3.5\" fill=\"#16a34a\"/><rect x=\"33.6\" y=\"20\" width=\"2.8\" height=\"13\" rx=\"0\" fill=\"#9ca3af\"/><path d=\"M35 12l1.7 3.2 3.4 0-1.7 3.2 1.7 3.2-3.4 0-1.7 3-1.7-3-3.4 0 1.7-3.2-1.7-3.2 3.4 0z\" fill=\"#374151\"/><rect x=\"42\" y=\"32\" width=\"8\" height=\"22\" rx=\"3.5\" fill=\"#f59e0b\"/><rect x=\"44.6\" y=\"23\" width=\"2.8\" height=\"10\" rx=\"0\" fill=\"#9ca3af\"/><path d=\"M46 15l1.7 3.2 3.4 0-1.7 3.2 1.7 3.2-3.4 0-1.7 3-1.7-3-3.4 0 1.7-3.2-1.7-3.2 3.4 0z\" fill=\"#374151\"/>", "pulv": "<path d=\"M17 30q0-8 13-8t13 8v22q0 4-4 4H21q-4 0-4-4z\" fill=\"#e0f2fe\"/><path d=\"M17 40h26v12q0 4-4 4H21q-4 0-4-4z\" fill=\"#38bdf8\"/><rect x=\"26\" y=\"12\" width=\"8\" height=\"11\" rx=\"2\" fill=\"#dc2626\"/><rect x=\"20\" y=\"6\" width=\"20\" height=\"6\" rx=\"3\" fill=\"#374151\"/><path d=\"M26 14H12v5h14z\" fill=\"#dc2626\"/><rect x=\"8\" y=\"14\" width=\"5\" height=\"5\" rx=\"1\" fill=\"#f59e0b\"/><path d=\"M34 14h8l3 9\" fill=\"none\" stroke=\"#374151\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "cone": "<path d=\"M26 8h8l11 41H15z\" fill=\"#f97316\"/><path d=\"M22.2 23h15.6l2.4 9H19.8z\" fill=\"#fff\"/><path d=\"M17.6 39h24.8l1.4 5H16.2z\" fill=\"#fff\"/><rect x=\"8\" y=\"48\" width=\"44\" height=\"6\" rx=\"2\" fill=\"#374151\"/>", "pl1": "<rect x=\"8\" y=\"10\" width=\"44\" height=\"32\" rx=\"3\" fill=\"#fde047\"/><path d=\"M30 14l13 23H17z\" fill=\"#374151\"/><text x=\"30\" y=\"35\" font-size=\"14\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#fde047\">!</text><path d=\"M20 42L14 55M40 42L46 55\" fill=\"none\" stroke=\"#374151\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "pl2": "<rect x=\"8\" y=\"10\" width=\"44\" height=\"32\" rx=\"3\" fill=\"#fff\"/><rect x=\"8\" y=\"10\" width=\"44\" height=\"32\" rx=\"3\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"2\"/><path d=\"M30 15q8 8 6 15a6 6 0 0 1-12 0q0-4 3-6 0 3 2 4 2-6 1-13z\" fill=\"#f97316\"/><circle cx=\"30\" cy=\"26\" r=\"13\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3\"/><path d=\"M21 17l18 18\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 42L14 55M40 42L46 55\" fill=\"none\" stroke=\"#374151\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "pl3": "<rect x=\"8\" y=\"10\" width=\"44\" height=\"32\" rx=\"3\" fill=\"#f97316\"/><rect x=\"13\" y=\"21\" width=\"34\" height=\"10\" rx=\"1\" fill=\"#fff\"/><path d=\"M15 31l7-10h6l-7 10zM29 31l7-10h6l-7 10z\" fill=\"#dc2626\"/><path d=\"M20 42L14 55M40 42L46 55\" fill=\"none\" stroke=\"#374151\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "pl4": "<rect x=\"8\" y=\"10\" width=\"44\" height=\"32\" rx=\"3\" fill=\"#fde047\"/><ellipse cx=\"30\" cy=\"34\" rx=\"13\" ry=\"4\" fill=\"#374151\"/><circle cx=\"30\" cy=\"18\" r=\"3.5\" fill=\"#374151\"/><path d=\"M30 23v8M25 26h10\" fill=\"none\" stroke=\"#374151\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M20 42L14 55M40 42L46 55\" fill=\"none\" stroke=\"#374151\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "fita": "<circle cx=\"23\" cy=\"30\" r=\"18\" fill=\"#fde047\"/><circle cx=\"23\" cy=\"30\" r=\"7\" fill=\"#fff\"/><circle cx=\"23\" cy=\"30\" r=\"12.5\" fill=\"none\" stroke=\"#374151\" stroke-width=\"4\" stroke-dasharray=\"7 6\"/><path d=\"M23 41h33v7H23z\" fill=\"#fde047\"/><path d=\"M30 48l5-7h5l-5 7zM42 48l5-7h5l-5 7z\" fill=\"#374151\"/>", "comp": "<rect x=\"8\" y=\"30\" width=\"44\" height=\"16\" rx=\"8\" fill=\"#dc2626\"/><rect x=\"14\" y=\"15\" width=\"16\" height=\"15\" rx=\"3\" fill=\"#374151\"/><path d=\"M17 19h10M17 23h10\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"34\" y=\"20\" width=\"10\" height=\"10\" rx=\"2\" fill=\"#9ca3af\"/><circle cx=\"48\" cy=\"24\" r=\"5\" fill=\"#f3f4f6\"/><path d=\"M48 24l2-3\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"17\" cy=\"50\" r=\"6\" fill=\"#374151\"/><circle cx=\"17\" cy=\"50\" r=\"2\" fill=\"#d1d5db\"/><rect x=\"42\" y=\"46\" width=\"5\" height=\"8\" rx=\"2\" fill=\"#374151\"/>", "mac": "<path d=\"M9 33q0-7 9 -7t9 7v21q0 3-3 3h-12q-3 0-3-3z\" fill=\"#facc15\"/><rect x=\"15.5\" y=\"20\" width=\"5\" height=\"6\" rx=\"2\" fill=\"#374151\"/><path d=\"M18 20v-7h16\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M32 8h12v10H32z\" fill=\"#374151\"/><path d=\"M45 8c9 1 12 4 13 5-1 1-4 4-13 5z\" fill=\"#f97316\"/><path d=\"M45 10.5c5 .5 7 2 7.5 2.5-.5.5-2.500 2-7.500 2.500z\" fill=\"#fde047\"/>", "map": "<path d=\"M19 22q0-7 11 -7t11 7v33q0 3-3 3h-16q-3 0-3-3z\" fill=\"#facc15\"/><rect x=\"27.5\" y=\"9\" width=\"5\" height=\"6\" rx=\"2\" fill=\"#374151\"/><rect x=\"19\" y=\"30\" width=\"22\" height=\"12\" rx=\"0\" fill=\"#374151\"/><text x=\"30\" y=\"39\" font-size=\"8.5\" font-weight=\"800\" text-anchor=\"middle\" font-family=\"Arial,sans-serif\" fill=\"#fff\">MAP</text>", "fosc": "<g transform=\"rotate(-30 30 30)\"><rect x=\"10\" y=\"20\" width=\"44\" height=\"2.4\" rx=\"1\" fill=\"#b45309\"/></g><g transform=\"rotate(-30 30 30)\"><rect x=\"10\" y=\"24\" width=\"44\" height=\"2.4\" rx=\"1\" fill=\"#b45309\"/></g><g transform=\"rotate(-30 30 30)\"><rect x=\"10\" y=\"28\" width=\"44\" height=\"2.4\" rx=\"1\" fill=\"#b45309\"/></g><g transform=\"rotate(-30 30 30)\"><rect x=\"10\" y=\"32\" width=\"44\" height=\"2.4\" rx=\"1\" fill=\"#b45309\"/></g><rect x=\"8\" y=\"36\" width=\"18\" height=\"17\" rx=\"3\" fill=\"#1d4ed8\"/><rect x=\"8\" y=\"36\" width=\"18\" height=\"5\" rx=\"2\" fill=\"#374151\"/><rect x=\"34\" y=\"42\" width=\"19\" height=\"11\" rx=\"1\" fill=\"#92400e\"/><path d=\"M37 46h1M42 49h1M47 46h1M50 50h.5\" fill=\"none\" stroke=\"#f59e0b\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>", "est": "<circle cx=\"24\" cy=\"24\" r=\"17\" fill=\"#9ca3af\"/><circle cx=\"24\" cy=\"24\" r=\"12\" fill=\"#d1d5db\"/><circle cx=\"24\" cy=\"24\" r=\"5\" fill=\"#374151\"/><path d=\"M40 28q14 4 8 14t-10 10\" fill=\"none\" stroke=\"#9ca3af\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"8\" y=\"42\" width=\"18\" height=\"13\" rx=\"3\" fill=\"#dc2626\"/><rect x=\"8\" y=\"42\" width=\"18\" height=\"4\" rx=\"2\" fill=\"#374151\"/>"};
+const L1=[["a01", "Detector de gás (explosímetro)", "Medição", "det"], ["a02", "Manômetro digital 0 a 100 mbar", "Medição", "m100"], ["a03", "Manômetro digital 0 a 1000 mbar", "Medição", "m1000"], ["a04", "Manômetro digital 0 a 6 bar", "Medição", "m6"], ["a05", "Analisador de 4 gases", "Medição", "an4"], ["a06", "Analisador de CH4", "Medição", "ch4"], ["a07", "Lanterna à prova de explosão", "Segurança", "lant"], ["a08", "Extintor de pó químico 4 kg", "Segurança", "ext"], ["a09", "Kit de primeiros socorros", "Segurança", "kit"], ["a10", "Chave de válvula 1", "Chaves de válvula", "val"], ["a11", "Chave de válvula 2", "Chaves de válvula", "val"], ["a12", "Chave de válvula 3", "Chaves de válvula", "val"], ["a13", "Chave de válvula 4", "Chaves de válvula", "val"], ["a14", "Chave de válvula 5", "Chaves de válvula", "val"], ["a15", "Braço de força", "Chaves de válvula", "braco"], ["a16", "Mala de ferramentas", "Ferramentas manuais", "mala"], ["a17", "Chave inglesa 8\"", "Ferramentas manuais", "ingl"], ["a18", "Chave inglesa 12\"", "Ferramentas manuais", "ingl"], ["a19", "Martelo bola", "Ferramentas manuais", "martelo"], ["a20", "Alicate universal 8\"", "Ferramentas manuais", "univ"], ["a21", "Alicate de bico meia-cana reto 6 1/2\"", "Ferramentas manuais", "bico"], ["a22", "Alicate de pressão 32 mm", "Ferramentas manuais", "press"], ["a23", "Alicate de corte diagonal 6 1/4\"", "Ferramentas manuais", "corte"], ["a24", "Grifo 10\"", "Ferramentas manuais", "grifo"], ["a25", "Grifo 14\"", "Ferramentas manuais", "grifo"], ["a26", "Trena 5 m", "Ferramentas manuais", "trena"], ["a27", "Escova de aço", "Ferramentas manuais", "escova"], ["a28", "Jogo de chave combinada 6 a 32 mm (15 peças)", "Ferramentas manuais", "comb"], ["a29", "Chave de fenda 6 x 250 mm", "Ferramentas manuais", "f1"], ["a30", "Chave de fenda 1/8 x 5\"", "Ferramentas manuais", "f2"], ["a31", "Chave de fenda 3/16 x 5\"", "Ferramentas manuais", "f3"], ["a32", "Chave de fenda 1/4 x 6\"", "Ferramentas manuais", "f4"], ["a33", "Chave Philips 3/16 x 4\"", "Ferramentas manuais", "p1"], ["a34", "Chave Philips 1/4 x 6\"", "Ferramentas manuais", "p2"], ["a35", "Jogo de chave Allen 1,5 a 10 mm (11 peças)", "Ferramentas manuais", "allen"], ["a36", "Jogo de soquete 12 a 32 mm", "Ferramentas manuais", "soq"], ["a37", "Jogo de chave Torx (7 peças)", "Ferramentas manuais", "torx"], ["a38", "Arco de serra com serra", "Ferramentas manuais", "serra"], ["a39", "Marreta de bronze", "Ferramentas manuais", "marreta"], ["a40", "Pulverizador de pressão 1,25 L", "Ferramentas manuais", "pulv"], ["a41", "Cones (8)", "Sinalização", "cone"], ["a42", "Placa \"Perigo Vazamento de Gás - Afaste-se\" (2)", "Sinalização", "pl1"], ["a43", "Placa \"Perigo não provoque qualquer ignição\" (2)", "Sinalização", "pl2"], ["a44", "Placa \"Rua Interrompida\" (2)", "Sinalização", "pl3"], ["a45", "Placa \"Espaço Confinado\" (2)", "Sinalização", "pl4"], ["a46", "Fita de sinalização", "Sinalização", "fita"], ["a47", "Compressor de ar", "Teste e solda", "comp"], ["a48", "Maçarico para solda branda", "Teste e solda", "mac"], ["a49", "Cilindro de gás MAP", "Teste e solda", "map"], ["a50", "Consumíveis solda Foscoper (vareta, pasta, lixa)", "Teste e solda", "fosc"], ["a51", "Consumíveis solda branda (estanho, pasta, lixa)", "Teste e solda", "est"]];
+const GR1=[...new Set(L1.map(x=>x[2]))];
+const mk1=()=>L1.map(x=>({id:x[0],name:x[1],cat:x[2],ic:x[3]}));
+/* Ferramenta nova sem foto ganha o desenho pelo nome. */
+const PAL=[["m100",/man[oô]metro.*100\b/],["m1000",/man[oô]metro.*1\.?000/],["m6",/man[oô]metro/],["an4",/4 gases/],["ch4",/ch4/],["det",/detector|explos[ií]metro/],["lant",/lanterna/],["ext",/extintor/],["kit",/primeiros socorros/],["val",/chave de v[aá]lvula/],["braco",/bra[cç]o de for[cç]a/],["mala",/mala|caixa de ferramenta/],["ingl",/chave inglesa|chave ajust/],["martelo",/martelo/],["marreta",/marreta/],["press",/alicate.*press/],["bico",/alicate.*bico/],["corte",/alicate.*corte/],["univ",/alicate/],["grifo",/grifo/],["trena",/trena/],["escova",/escova/],["allen",/allen/],["comb",/combinada|chaves? fixa|estrela/],["torx",/torx/],["soq",/soquete/],["f1",/fenda/],["p1",/phil+ips/],["serra",/serra/],["pulv",/pulverizador/],["cone",/cone/],["pl1",/placa/],["fita",/fita/],["comp",/compressor/],["map",/\bmap\b/],["mac",/ma[cç]arico/],["fosc",/foscoper|vareta/],["est",/estanho/]];
+const icDe=t=>{if(t.ic)return t.ic;const n=String(t.name||"").toLowerCase(),p=PAL.find(x=>x[1].test(n));return p?p[0]:""};
+let cats={"1":ls("gc_cat_1",null)||mk1(),"2":ls("gc_cat_2",null)||mk()},grupos={"1":ls("gc_gru_1",null)||(ls("gc_cat_1",null)?[]:GR1.slice()),"2":ls("gc_gru_2",[])};
 let cities=ls("gc_cities",null)||CITIES.slice(),techs=ls("gc_techs",[]);
 let insp=ls("gc_insp",[]),cfg=ls("gc_cfg",{});
 const WADEF="5516996029240";
 if(!cfg.waV){cfg.wa=WADEF;cfg.waV=2}
 const waNum=x=>{const n=String(x||"").replace(/\D/g,"").replace(/^0+/,"");return n.length===10||n.length===11?"55"+n:n};
 const FBDEF={apiKey:"AIzaSyB9tMaC7XqXqZCGfcWJo2n0hpj7SBFlVFM",authDomain:"toolscheck-engemont.firebaseapp.com",projectId:"toolscheck-engemont",appId:"1:1047714240173:web:6a23364ed0ad5ca0c01824"};
-cfg={wa:cfg.wa||"",waV:cfg.waV};
+cfg={wa:cfg.wa||"",waV:cfg.waV,waT:cfg.waT||"n",waG:cfg.waG||""};
 let esp=Object.assign({"1":[],"2":["Araraquara - SP","Araçatuba - SP"]},ls("gc_esp",{})),veic=ls("gc_veic",[]);
 let d=null,rep=null,v="home",admin=false,ct="1",fb=null;
 let H=Object.assign({team:"",name:"",city:"",other:"",placa:"",outra:""},nowD());
@@ -83,7 +88,7 @@ const cid=s=>String(s||"").replace(/\s*[-\/]\s*[A-Za-z]{2}\s*$/,"").trim();
 const ck=s=>cid(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_");
 const chS=(sem,eq,c)=>sem+"_"+eq+"_"+ck(c);
 let sem=ls("gc_sem",null);
-const svc=t=>{const r=sv("gc_cat_"+t,cats[t]);pushCfg("cat"+t);return r};
+const svc=t=>{svLocal(t);return pushCfg("cat"+t)};
 
 const BD={"BOM":"bg-green-100 text-green-800","IRREGULAR":"bg-red-100 text-red-800","NÃO POSSUI":"bg-red-900 text-white"};
 
@@ -100,10 +105,12 @@ function persist(){
   let L=insp.slice(0,15).map((r,i)=>i<5?r:strip(r));
   if(tryS(L))return;L=insp.slice(0,15).map(strip);if(tryS(L))return;tryS(insp.slice(0,5).map(strip));
 }
+const ICO=p=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>',ICAD=ICO('<rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>'),ICASA=ICO('<path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/>');
+function topo(){if(v==="home")colhe();v==="admin"?go(d?"insp":"home"):admin?go("admin"):askPin()}
 function render(){
   if(v==="insp"&&!d)v="home";
-  $("hT").className="px-2.5 py-1.5 rounded-lg text-xs font-bold "+(v==="admin"?"bg-gray-100 text-gray-700":"bg-red-700 text-white");
-  $("hA").className="px-2.5 py-1.5 rounded-lg text-xs font-bold "+(v==="admin"?"bg-red-700 text-white":"bg-gray-100 text-gray-700");
+  const ad=v==="admin",t=ad?"Check-list":"Admin";
+  $("hB").setAttribute("aria-label",ad?"Voltar ao check-list":"Entrar no Admin");$("hB").innerHTML=(ad?ICASA:ICAD)+'<span class="hidden sm:inline">'+t+'</span>';
   $("app").innerHTML=v==="insp"?vInsp():v==="rep"?vRep():v==="admin"?vAdmin():vHome();
   if(v==="admin")drw();
 }
@@ -111,10 +118,11 @@ function render(){
 /* ---------- BLOQUEIO ATÉ ENVIAR O ALERTA ---------- */
 let blk=ls("gc_block",null);
 const setBlk=x=>{blk=x;try{x?localStorage.setItem("gc_block",JSON.stringify(x)):localStorage.removeItem("gc_block")}catch(e){}};
-const blkBtns=()=>'<button class="bt bg-green-600 text-white w-full py-4 text-base" onclick="wa(\''+blk.r.id+'\')">'+(blk.open?"Abrir o WhatsApp de novo":"Enviar alerta no WhatsApp")+'</button>'+
+const gr=()=>cfg.waT==="g",waR=()=>gr()?"Enviar alerta no grupo"+(cfg.waG?": "+E(cfg.waG):" do WhatsApp"):"Enviar alerta no WhatsApp";
+const blkBtns=()=>(gr()?'<p class="text-sm w-full">O WhatsApp vai abrir com a mensagem pronta. Escolha o grupo'+(cfg.waG?" <b>"+E(cfg.waG)+"</b>":"")+' e toque em enviar.</p>':"")+'<button class="bt bg-green-600 text-white w-full py-4 text-base" onclick="wa(\''+blk.r.id+'\')">'+(blk.open?"Abrir o WhatsApp de novo":waR())+'</button>'+
   (blk.open?'<button class="bt bg-gray-800 text-white w-full py-4 text-base" onclick="sent()">Já enviei o alerta</button>':"")+
   (admin?'<button class="bt bg-gray-100 border border-red-700 text-red-700 w-full" onclick="freeBlk()">Liberar sem enviar (Admin)</button>':"");
-function sent(){if(!blk||!blk.open)return;if(!confirm("Confirma que o alerta foi enviado no WhatsApp?"))return;setBlk(null);render();toast("Nova inspeção liberada","ok")}
+function sent(){if(!blk||!blk.open)return;if(!confirm(gr()?"Confirma que o alerta foi enviado no grupo"+(cfg.waG?" "+cfg.waG:"")+"?":"Confirma que o alerta foi enviado no WhatsApp?"))return;setBlk(null);render();toast("Nova inspeção liberada","ok")}
 function freeBlk(){if(admin&&confirm("Liberar nova inspeção sem enviar o alerta?")){setBlk(null);render()}}
 function vBlk(){
   const r=blk.r;
@@ -184,58 +192,83 @@ function start(){
   if(!placa)return toast(veic.length&&H.placa!=="_"?"Selecione o veículo":"Informe a placa do veículo","err");
   if(!plOk(placa))return toast("Placa inválida. Use o formato ABC1D23 ou ABC1234","err");
   if(!H.date)return toast("Informe a data","err");
-  d={team:H.team,name:H.name,city:city,placa:placa,modelo:(veic.find(x=>x.placa===placa)||{}).modelo||"",date:H.date,time:H.time,idx:0,items:{}};sd();go("insp");
+  d={team:H.team,name:H.name,city:city,placa:placa,modelo:(veic.find(x=>x.placa===placa)||{}).modelo||"",date:H.date,time:H.time,T:limpaF(cats[H.team]),G:gruposDe(H.team),items:{}};sd();go("insp");
 }
 function resume(){if(blk)return render();d=draft;if(d)go("insp")}
 function newI(){d=null;rep=null;H=Object.assign({team:"",name:"",city:"",other:"",placa:"",outra:""},nowD());go("home")}
 
-/* ---------- INSPEÇÃO ---------- */
+/* ---------- INSPEÇÃO: lista por grupos ---------- */
+const ordG=(T,G)=>[...(G||[]).filter(g=>T.some(t=>t.cat===g)),...new Set(T.map(t=>t.cat).filter(c=>!(G||[]).includes(c)))];
+const ordT=(T,G)=>ordG(T,G).flatMap(g=>T.filter(t=>t.cat===g));
+const LT=()=>ordT(d.T||cats[d.team],d.G||grupos[d.team]),LG=()=>ordG(d.T||cats[d.team],d.G||grupos[d.team]);
+const fotoDe=t=>{const x=cats[d?d.team:ct].find(y=>y.id===t.id);return x&&x.photo||t.photo||""};
+const pronta=t=>{const x=d.items[t.id];return !!(x&&x.c&&(x.c!=="IRREGULAR"||(x.desc.trim()&&x.act)))};
+/* Foto real; sem foto, o desenho; sem desenho, o número. */
+const figura=(t,n,f)=>f?'<img src="'+f+'" alt="" class="w-full h-full object-cover">':DES[icDe(t)]?'<svg viewBox="0 0 60 60" width="100%" height="100%" aria-hidden="true">'+DES[icDe(t)]+'</svg>':'<span class="text-2xl font-extrabold text-gray-400">'+n+'</span>';
 function vInsp(){
-  const T=cats[d.team];if(d.idx>=T.length)d.idx=T.length-1;
-  const t=T[d.idx],it=d.items[t.id]||{},c=it.c;
-  const done=T.filter(x=>(d.items[x.id]||{}).c).length,pct=Math.round(done/T.length*100);
-  const col={"BOM":"bg-green-100 text-green-800 border-green-500","IRREGULAR":"bg-red-100 text-red-800 border-red-300","NÃO POSSUI":"bg-red-900 text-white border-red-900"};
-  const btn=(k,on,off)=>'<button class="bt border-2 '+(c===k?on:off)+'" onclick="sc(\''+k+'\')">'+k+'</button>';
-  return '<div class="space-y-3"><div class="card"><div class="flex justify-between text-sm font-bold gap-2"><span class="truncate">'+E(TN(d.team))+' • '+E(d.name)+' • '+E(d.city)+(d.placa?' • '+E(nv(d)):'')+'</span><span class="shrink-0">'+done+'/'+T.length+'</span></div>'+
-  '<div class="h-3 bg-gray-200 rounded-full mt-2 overflow-hidden"><div class="h-full bg-red-700" style="width:'+pct+'%"></div></div>'+
-  '<div class="flex gap-1.5 overflow-x-auto pt-3">'+T.map((x,i)=>{const k=(d.items[x.id]||{}).c;return '<button onclick="d.idx='+i+';sd();render()" class="shrink-0 w-9 h-9 rounded-full text-xs border '+(k?col[k]:"bg-gray-100 text-gray-600 border-gray-300")+' '+(i===d.idx?"ring-2 ring-gray-900 font-extrabold":"")+'">'+(i+1)+'</button>'}).join("")+'</div></div>'+
-  '<div class="card space-y-3"><div class="flex items-center gap-3"><div class="w-28 h-28 shrink-0 rounded-xl bg-gray-100 border flex items-center justify-center overflow-hidden">'+(t.photo?'<img src="'+t.photo+'" class="w-full h-full object-cover" onclick="zoom('+zp(t.photo)+')">':'<span class="text-4xl font-extrabold text-gray-300">'+(d.idx+1)+'</span>')+'</div>'+
-  '<div><div class="text-sm text-gray-500 font-bold">'+E(t.cat)+'</div><h2 class="text-xl font-extrabold leading-tight">'+E(t.name)+'</h2></div></div>'+
-  '<div class="grid grid-cols-3 gap-2">'+btn("BOM","border-green-700 bg-green-600 text-white ring-4 ring-green-200","border-green-500 bg-green-50 text-green-800")+btn("IRREGULAR","border-red-800 bg-red-700 text-white ring-4 ring-red-200","border-red-500 bg-red-50 text-red-800")+btn("NÃO POSSUI","border-red-900 bg-red-900 text-white ring-4 ring-red-200","border-dashed border-red-500 bg-gray-100 text-red-800")+'</div>'+
-  (c==="IRREGULAR"?irr(it):"")+
-  '<div class="flex gap-2 pt-2"><button class="bt border bg-gray-100 '+(d.idx?"":"opacity-40")+'" onclick="go2(-1)">Anterior</button><button class="bt bg-gray-800 text-white flex-1" onclick="go2(1)">'+(d.idx===T.length-1?"Finalizar e gerar relatório":"Próxima ferramenta")+'</button></div></div></div>';
+  const T=LT(),G=LG(),ok=T.filter(pronta).length;
+  if(d.ab===undefined){const p=T.find(t=>!pronta(t));d.ab=p?G.indexOf(p.cat):-1}
+  return '<div class="space-y-2"><div class="sticky z-30 bg-gray-100 border border-gray-200 rounded-xl px-3 py-2 shadow-sm" style="top:64px"><div class="flex justify-between text-sm font-bold gap-2"><span class="truncate">'+E(TN(d.team))+' • '+E(cid(d.city))+' • '+E(d.name)+'</span><span id="cnt" class="shrink-0">'+ok+' de '+T.length+'</span></div>'+
+  '<div class="h-2 bg-gray-300 rounded-full mt-1.5 overflow-hidden"><div id="brr" class="h-full bg-red-700" style="width:'+Math.round(ok/T.length*100)+'%"></div></div></div>'+
+  G.map((g,gi)=>{
+    const Q=T.filter(t=>t.cat===g),f=Q.filter(pronta).length,pr=f===Q.length,ab=d.ab===gi;
+    return '<section id="g'+gi+'" style="scroll-margin-top:128px"><button onclick="abreG('+gi+')" aria-expanded="'+ab+'" class="w-full flex justify-between items-center gap-2 rounded-xl px-3 py-3 text-sm font-bold text-left '+(pr?"bg-green-100 text-green-800 border border-green-500":ab?"bg-gray-800 text-white":"bg-gray-300 text-gray-800")+'"><span>'+E(g)+'</span><span class="shrink-0"><span id="n'+gi+'">'+f+' de '+Q.length+'</span>'+(pr?" ✓":"")+' '+(ab?"▴":"▾")+'</span></button>'+
+    (ab?'<div class="grid md:grid-cols-2 gap-2 mt-2 items-start">'+Q.map(t=>linha(t,T.indexOf(t)+1)).join("")+'</div><button class="bt bg-gray-800 text-white w-full mt-2" onclick="proxG('+gi+')">'+(G.some((x,i)=>i!==gi&&T.some(t=>t.cat===x&&!pronta(t)))?"Próximo grupo":"Fechar grupo")+'</button>':"")+'</section>';
+  }).join("")+
+  '<button id="fim" class="bt w-full py-4 text-base text-white '+(ok===T.length?"bg-red-700":"bg-gray-500")+'" onclick="finish()">'+(ok===T.length?"Finalizar e gerar relatório":"Finalizar (faltam "+(T.length-ok)+")")+'</button></div>';
 }
-function irr(it){
+function linha(t,n){
+  const it=d.items[t.id]||{},c=it.c,b=(k,r,on)=>'<button aria-pressed="'+(c===k)+'" onclick="sc(\''+t.id+'\',\''+k+'\')" class="rounded-lg border-2 text-xs font-bold h-11 '+(c===k?on:"bg-white border-gray-300 text-gray-600")+'">'+r+'</button>';
+  return '<div id="r_'+t.id+'" style="scroll-margin-top:128px" class="rounded-xl p-2.5 '+(c==="IRREGULAR"?"bg-red-50 border-2 border-red-400":c==="NÃO POSSUI"?"bg-red-50 border border-red-300":"bg-gray-50 border border-gray-300")+'"><div class="flex gap-2.5"><button data-f="'+t.id+'" data-n="'+n+'" onclick="verFer(\''+t.id+'\')" aria-label="Ver '+E(t.name)+'" class="shrink-0 rounded-lg bg-white border border-gray-300 overflow-hidden flex items-center justify-center" style="width:68px;height:68px">'+figura(t,n,fotoDe(t))+'</button>'+
+  '<div class="flex-1 min-w-0 flex flex-col justify-between gap-1.5"><div class="text-sm font-bold leading-tight"><span class="text-gray-500 mr-1">'+n+'</span>'+E(t.name)+'</div><div class="grid grid-cols-3 gap-1.5">'+b("BOM","BOM","bg-green-600 border-green-600 text-white")+b("IRREGULAR","IRREG.","bg-red-700 border-red-700 text-white")+b("NÃO POSSUI","NÃO TEM","bg-red-900 border-red-900 text-white")+'</div></div></div>'+(c==="IRREGULAR"?irr(t.id,it):"")+'</div>';
+}
+function irr(id,it){
   const ph=it.ph||[];
-  return '<div class="rounded-2xl border-2 border-red-400 bg-red-50 p-3 space-y-3"><div class="font-extrabold text-base leading-tight text-red-900">Registro de irregularidade (obrigatório)</div>'+
-  '<div class="flex flex-wrap gap-1.5">'+["Cabo danificado","Enferrujada","Quebrado","Desgaste excessivo","Peça faltando","Sem condições de uso"].map(s=>'<button type="button" class="text-sm px-3 py-1.5 rounded-lg bg-gray-100 border border-red-300" onclick="tag(\''+s+'\')">+ '+s+'</button>').join("")+'</div>'+
-  '<textarea id="ds" rows="4" class="inp" style="font-size:17px" oninput="up()" placeholder="Descreva o defeito encontrado *">'+E(it.desc||"")+'</textarea>'+
-  '<select id="ac" class="inp" style="font-size:17px" onchange="up()"><option value="">Providência necessária *</option>'+ACTS.map(a=>'<option '+(it.act===a?"selected":"")+'>'+a+'</option>').join("")+'</select>'+
-  '<div class="grid grid-cols-2 gap-2"><label class="bt bg-gray-800 text-white text-center" style="font-size:15px">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addPh(event)"></label><label class="bt bg-gray-100 border text-center" style="font-size:15px">Galeria<input type="file" accept="image/*" multiple class="hidden" onchange="addPh(event)"></label></div>'+
-  '<div class="grid grid-cols-4 gap-2">'+ph.map((s,i)=>'<div class="relative aspect-square"><img src="'+s+'" class="w-full h-full object-cover rounded-lg border" onclick="zoom('+zp(s)+')"><button class="absolute top-0 right-0 w-7 h-7 rounded-full bg-red-700 text-white text-sm" onclick="rmPh('+i+')">×</button></div>').join("")+'</div></div>';
+  return '<div class="space-y-2 mt-2.5">'+
+  '<div class="flex flex-wrap gap-1.5">'+["Cabo danificado","Enferrujada","Quebrado","Desgaste excessivo","Peça faltando","Certificado vencido","Sem bateria","Sem condições de uso"].map(s=>'<button type="button" class="text-xs px-2 py-1.5 rounded-lg bg-white border border-red-300" onclick="tag(\''+id+'\',\''+s+'\')">+ '+s+'</button>').join("")+'</div>'+
+  '<textarea id="ds_'+id+'" rows="2" class="inp" oninput="up(\''+id+'\')" placeholder="Descreva o defeito encontrado *">'+E(it.desc||"")+'</textarea>'+
+  '<select id="ac_'+id+'" class="inp" onchange="up(\''+id+'\')"><option value="">Providência necessária *</option>'+ACTS.map(a=>'<option '+(it.act===a?"selected":"")+'>'+a+'</option>').join("")+'</select>'+
+  '<div class="grid grid-cols-2 gap-2"><label class="bt bg-gray-800 text-white text-center">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="addPh(\''+id+'\',event)"></label><label class="bt bg-white border border-gray-300 text-center">Galeria<input type="file" accept="image/*" multiple class="hidden" onchange="addPh(\''+id+'\',event)"></label></div>'+
+  (ph.length?'<div class="grid grid-cols-4 gap-2">'+ph.map((s,i)=>'<div class="relative aspect-square"><img src="'+s+'" class="w-full h-full object-cover rounded-lg border" onclick="zoom('+zp(s)+')"><button aria-label="Remover foto" class="absolute top-0 right-0 w-7 h-7 rounded-full bg-red-700 text-white text-sm" onclick="rmPh(\''+id+'\','+i+')">×</button></div>').join("")+'</div>':"")+'</div>';
 }
-const cur=()=>{const t=cats[d.team][d.idx];return d.items[t.id]||(d.items[t.id]={c:"",desc:"",act:"",ph:[]})};
-function sc(k){const it=cur();it.c=k;if(k!=="IRREGULAR"){it.desc="";it.act="";it.ph=[]}sd();render()}
-function up(){const it=cur();it.c="IRREGULAR";it.desc=$("ds").value;it.act=$("ac").value;sd()}
-function tag(s){const e=$("ds"),x=e.value.trim();e.value=x?(x.toLowerCase().includes(s.toLowerCase())?x:x+"; "+s):s;up()}
-async function addPh(ev){up();const it=cur();toast("Processando foto...");for(const f of ev.target.files){try{it.ph.push(await comp(f))}catch(e){toast("Erro ao processar a imagem","err")}}sd();render()}
-function rmPh(i){up();cur().ph.splice(i,1);sd();render()}
-function chk(){
-  const it=cur();
-  if(!it.c){toast("Selecione BOM, IRREGULAR ou NÃO POSSUI","err");return false}
-  if(it.c==="IRREGULAR"){up();if(!it.desc.trim()){toast("Descreva o problema da ferramenta","err");return false}if(!it.act){toast("Informe a providência necessária","err");return false}}
-  return true;
+function verFer(id){
+  const T=LT(),i=T.findIndex(x=>x.id===id),t=T[i];if(!t)return;
+  modal('<div class="w-full rounded-xl bg-white border border-gray-300 overflow-hidden flex items-center justify-center" style="height:min(60vh,340px)">'+figura(t,i+1,"").replace(/^<svg/,'<svg style="max-width:300px"')+'</div><h3 class="font-extrabold text-lg mt-3">'+E(t.name)+'</h3><p class="text-sm text-gray-500 mb-3">'+E(t.cat)+'</p><button class="bt bg-gray-800 text-white w-full" onclick="modal()">Fechar</button>');
+  const f=fotoDe(t);if(f){const q=document.querySelector("#modal .overflow-hidden");q.innerHTML='<img src="'+f+'" alt="" style="max-width:100%;max-height:100%;object-fit:contain">'}
 }
-function go2(n){
-  if(n<0){if(d.idx>0){d.idx--;sd();render();scrollTo(0,0)}return}
-  if(!chk())return;
-  if(d.idx===cats[d.team].length-1)return finish();
-  d.idx++;sd();render();scrollTo(0,0);
+const itD=id=>d.items[id]||(d.items[id]={c:"",desc:"",act:"",ph:[]});
+/* Redesenha sem tirar a tela do lugar. */
+function fica(){const y=scrollY;render();scrollTo(0,y)}
+const rola=id=>{const e=$(id);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})};
+function conta(){
+  const T=LT(),ok=T.filter(pronta).length;$("cnt").textContent=ok+" de "+T.length;$("brr").style.width=Math.round(ok/T.length*100)+"%";
+  const g=LG()[d.ab];if(g&&$("n"+d.ab)){const Q=T.filter(t=>t.cat===g);$("n"+d.ab).textContent=Q.filter(pronta).length+" de "+Q.length}
+  $("fim").textContent=ok===T.length?"Finalizar e gerar relatório":"Finalizar (faltam "+(T.length-ok)+")";$("fim").className="bt w-full py-4 text-base text-white "+(ok===T.length?"bg-red-700":"bg-gray-500");
 }
+function sc(id,k){
+  const it=itD(id);if(it.c===k)return;
+  if(it.c==="IRREGULAR"&&(it.desc.trim()||it.ph.length)&&!confirm("Apagar o defeito e as fotos já registrados nesta ferramenta?"))return;
+  it.c=k;if(k!=="IRREGULAR"){it.desc="";it.act="";it.ph=[]}
+  const T=LT(),g=LG()[d.ab],fim=k!=="IRREGULAR"&&T.filter(t=>t.cat===g).every(pronta);
+  if(fim)return proxG(d.ab);
+  sd();fica();
+}
+/* Grupo completo se fecha e abre o próximo que ainda tem pendência. */
+function proxG(i){
+  const T=LT(),G=LG(),falta=x=>T.some(t=>t.cat===G[x]&&!pronta(t)),o=[...G.keys()].slice(i+1).concat([...G.keys()].slice(0,i)),p=o.find(falta);
+  d.ab=p===undefined?-1:p;sd();fica();rola(p===undefined?"fim":"g"+p);
+}
+function abreG(i){d.ab=d.ab===i?-1:i;sd();fica();if(d.ab===i)rola("g"+i)}
+function up(id){const it=itD(id);it.c="IRREGULAR";it.desc=$("ds_"+id).value;it.act=$("ac_"+id).value;sd();conta()}
+function tag(id,s){const e=$("ds_"+id),x=e.value.trim();e.value=x?(x.toLowerCase().includes(s.toLowerCase())?x:x+"; "+s):s;up(id)}
+async function addPh(id,ev){const fs=[...ev.target.files],it=itD(id);up(id);toast("Processando foto...");for(const f of fs){try{it.ph.push(await comp(f))}catch(e){toast("Erro ao processar a imagem","err")}}if(d){sd();if(v==="insp")fica()}}
+function rmPh(id,i){up(id);itD(id).ph.splice(i,1);sd();fica()}
 async function finish(){
-  const T=cats[d.team],miss=[];
-  T.forEach((t,i)=>{const x=d.items[t.id];if(!x||!x.c)miss.push((i+1)+". "+t.name);else if(x.c==="IRREGULAR"&&(!x.desc.trim()||!x.act))miss.push((i+1)+". "+t.name+" (irregularidade incompleta)")});
-  if(miss.length)return toast("Pendências: "+miss.join(" | "),"err");
+  const T=LT(),p=T.find(t=>!pronta(t));
+  if(p){
+    const x=d.items[p.id]||{};d.ab=LG().indexOf(p.cat);sd();fica();rola("r_"+p.id);const e=$("r_"+p.id);e.style.outline="4px solid #f59e0b";setTimeout(()=>e.style.outline="",2500);
+    return toast(x.c?"Complete o defeito e a providência: "+p.name:"Falta responder: "+p.name,"err");
+  }
   const items=T.map((t,i)=>{const x=d.items[t.id],ir=x.c==="IRREGULAR";return{n:i+1,name:t.name,cat:t.cat||"",c:x.c,desc:ir?x.desc.trim():"",act:ir?x.act:(x.c==="NÃO POSSUI"?"Repor ferramenta ao técnico":"Sem providência"),ph:ir?(x.ph||[]):[]}});
   const r={id:"INSP-"+Date.now(),createdAt:Date.now(),team:d.team,teamName:TN(d.team),name:d.name,city:d.city,placa:d.placa||"",modelo:d.modelo||"",date:d.date,time:d.time,
     bom:items.filter(i=>i.c==="BOM").length,irr:items.filter(i=>i.c==="IRREGULAR").length,mis:items.filter(i=>i.c==="NÃO POSSUI").length,items:items};
@@ -254,7 +287,7 @@ function vRep(){
   return '<div class="card space-y-4"><div class="flex items-center justify-between"><img src="'+LOGO+'" class="h-6" alt="Engemont"><span class="text-xs text-gray-500">Tool&#39;s Check PRO</span></div>'+
   '<div class="np flex flex-wrap gap-2 justify-between items-center"><div><div class="text-xs font-bold text-gray-600">Inspeção concluída e salva</div><h1 class="text-xl font-extrabold">Relatório técnico</h1><div class="text-xs text-gray-500">'+E(r.id)+' • '+E(r.teamName)+' <span id="stq">'+(r.store?' • '+E(r.store):'')+'</span></div></div>'+
   '<div class="flex flex-wrap gap-2"><button class="bt bg-red-700 text-white" onclick="xl([rep],\'checklist_\'+rep.date)">Baixar Excel</button><button class="bt bg-gray-100" onclick="print()">Imprimir / PDF</button><button class="bt bg-gray-800 text-white" onclick="newI()">+ Nova inspeção</button></div></div>'+
-  (r.irr+r.mis>0?'<div class="np rounded-xl border-2 border-red-700 bg-red-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm text-red-900"><b>Alerta:</b> '+r.irr+' irregular(es) e '+r.mis+' ausente(s) nesta inspeção.</div>'+(blk&&blk.r.id===r.id?'<div class="text-sm text-red-900 w-full">Nova inspeção bloqueada até o envio do alerta.</div>'+blkBtns():'<button class="bt bg-green-600 text-white" onclick="wa(\''+r.id+'\')">Enviar alerta no WhatsApp</button>')+'</div>':"")+
+  (r.irr+r.mis>0?'<div class="np rounded-xl border-2 border-red-700 bg-red-50 p-3 flex flex-wrap items-center justify-between gap-2"><div class="text-sm text-red-900"><b>Alerta:</b> '+r.irr+' irregular(es) e '+r.mis+' ausente(s) nesta inspeção.</div>'+(blk&&blk.r.id===r.id?'<div class="text-sm text-red-900 w-full">Nova inspeção bloqueada até o envio do alerta.</div>'+blkBtns():'<button class="bt bg-green-600 text-white" onclick="wa(\''+r.id+'\')">'+waR()+'</button>')+'</div>':"")+
   '<div class="grid grid-cols-2 sm:grid-cols-5 gap-2 bg-gray-50 rounded-xl p-3 text-sm"><div><div class="text-xs text-gray-500">Equipe</div><b>'+E(r.teamName)+'</b></div><div><div class="text-xs text-gray-500">Técnico</div><b>'+E(r.name)+'</b></div><div><div class="text-xs text-gray-500">Cidade</div><b>'+E(r.city)+'</b></div><div><div class="text-xs text-gray-500">Veículo</div><b>'+E(nv(r)||"-")+'</b></div><div><div class="text-xs text-gray-500">Data e horário</div><b>'+fd(r.date)+' '+E(r.time)+'</b></div></div>'+
   '<div class="grid grid-cols-3 gap-2 text-center"><div class="rounded-xl bg-green-100 p-2"><div class="text-xl font-extrabold text-green-800">'+r.bom+'</div><div class="text-xs font-bold text-green-700">BOM</div></div><div class="rounded-xl bg-red-50 p-2"><div class="text-xl font-extrabold text-red-800">'+r.irr+'</div><div class="text-xs font-bold text-red-700">IRREGULAR</div></div><div class="rounded-xl bg-red-900 p-2"><div class="text-xl font-extrabold text-white">'+r.mis+'</div><div class="text-xs font-bold text-red-100">NÃO POSSUI</div></div></div>'+
   '<div class="space-y-2">'+r.items.map(i=>'<div class="rounded-xl border border-gray-200 p-3 text-sm"><div class="flex justify-between gap-2"><div><b>'+i.n+'. '+E(i.name)+'</b><div class="text-xs text-gray-500">'+E(i.cat)+'</div></div><span class="h-fit text-xs font-extrabold px-2 py-1 rounded-full '+BD[i.c]+'">'+i.c+'</span></div>'+
@@ -307,7 +340,7 @@ function askPin(){
 const erA=c=>({"auth/too-many-requests":"Muitas tentativas. Aguarde alguns minutos.","auth/network-request-failed":"Sem internet.","auth/operation-not-allowed":"Ative E-mail/senha no Firebase, em Authentication > Método de login."}[c]||"E-mail ou senha incorretos");
 async function entraAdm(e){
   e.preventDefault();$("ab").disabled=true;
-  try{await fb.U.signInWithEmailAndPassword(fb.auth,$("ae").value.trim(),$("as").value);admin=true;modal();await pullCfg();go("admin")}
+  try{await fb.U.signInWithEmailAndPassword(fb.auth,$("ae").value.trim(),$("as").value);admin=true;modal();await pullCfg();baixaFotos();go("admin")}
   catch(x){toast(erA(x&&x.code),"err");if($("ab"))$("ab").disabled=false}
 }
 async function esqueci(){const m=$("ae").value.trim();if(!m)return toast("Digite o e-mail primeiro","err");try{await fb.U.sendPasswordResetEmail(fb.auth,m)}catch(x){if(x&&x.code==="auth/network-request-failed")return toast("Sem internet.","err")}toast("Se o e-mail estiver cadastrado, o link de nova senha foi enviado","ok")}
@@ -318,8 +351,8 @@ let antigas="",semSel=0;
 const faltaBusca=()=>{const a=fl.from||fl.to;return !!a&&(!fl.from||fl.from<D30())&&antigas!==fl.from+"|"+fl.to};
 function vAdmin(){
   const cs=[...new Set(insp.map(x=>x.city))].sort(),b='<button class="bt bg-gray-100 border border-gray-300" onclick="';
-  return '<div class="space-y-3"><div class="card space-y-3"><div class="flex justify-between items-center gap-2"><h1 class="text-xl font-extrabold text-gray-800">Painel administrativo</h1><button class="bt bg-gray-100 border border-gray-300 py-1.5" onclick="saiAdm()">Sair</button></div><div class="flex flex-wrap gap-2"><button class="bt bg-red-700 text-white" onclick="xl(fil(),\'consolidado_\'+nowD().date)">Relatório em Excel</button><button class="bt bg-gray-800 text-white" onclick="openCat()">Materiais ('+cats["1"].length+'/'+cats["2"].length+')</button>'+b+'openCities()">Cidades ('+cities.length+')</button>'+b+'openVeic()">Veículos ('+veic.length+')</button>'+b+'openTechs()">Técnicos ('+techs.length+')</button>'+b+'openWa()">WhatsApp</button><button class="bt bg-gray-100 border border-red-700 text-red-700" onclick="delFiltered()">Excluir listadas</button></div></div>'+
-  '<div id="ctl" class="card"></div><div id="kp" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>'+
+  return '<div class="space-y-3"><div class="card space-y-3"><div class="flex justify-between items-center gap-2"><h1 class="text-xl font-extrabold text-gray-800">Painel administrativo</h1><button class="bt bg-gray-100 border border-gray-300 py-1.5" onclick="saiAdm()">Sair</button></div><div class="flex flex-wrap gap-2"><button class="bt bg-red-700 text-white" onclick="xl(fil(),\'consolidado_\'+nowD().date)">Relatório em Excel</button><button id="bs" class="bt text-white" onclick="openSem()"></button><button class="bt bg-gray-800 text-white" onclick="openCat()">Materiais ('+cats["1"].length+'/'+cats["2"].length+')</button>'+b+'openCities()">Cidades ('+cities.length+')</button>'+b+'openVeic()">Veículos ('+veic.length+')</button>'+b+'openTechs()">Técnicos ('+techs.length+')</button>'+b+'openWa()">WhatsApp</button><button class="bt bg-gray-100 border border-red-700 text-red-700" onclick="delFiltered()">Excluir listadas</button></div></div>'+
+  '<div id="kp" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>'+
   '<div class="card grid grid-cols-2 sm:grid-cols-3 gap-2 items-end">'+
   '<input class="inp col-span-2 sm:col-span-1" placeholder="Buscar técnico ou veículo" value="'+E(fl.q)+'" oninput="fl.q=this.value;drw()">'+
   '<select class="inp" onchange="fl.team=this.value;drw()"><option value="">Todas as equipes</option>'+TEAMS.map(t=>'<option value="'+t.id+'" '+(fl.team===t.id?"selected":"")+'>'+t.name+'</option>').join("")+'</select>'+
@@ -330,11 +363,16 @@ function vAdmin(){
   '<div id="top"></div><div id="lst" class="space-y-3"></div></div>';
 }
 /* Controle da semana: uma inspeção por cidade e equipe. A placa usada aparece, mas não muda a conta. */
-function vCtl(){
-  const s=maisD(semOf(nowD().date),semSel*-7),L=[];
+function semL(s){
+  const L=[];
   TEAMS.forEach(t=>(esp[t.id]||[]).forEach(c=>L.push({t:t,c:c,r:insp.filter(r=>r.team===t.id&&ck(r.city)===ck(c)&&semOf(r.date)===s).sort((a,b)=>b.createdAt-a.createdAt)[0]})));
+  return L;
+}
+function openSem(){semSel=0;modal('<div class="flex justify-between items-center mb-2"><h3 class="font-extrabold text-lg">Controle da semana</h3><button onclick="modal()" class="text-2xl px-2">×</button></div><div id="ctl">'+vCtl()+'</div>')}
+function vCtl(){
+  const s=maisD(semOf(nowD().date),semSel*-7),L=semL(s);
   const ok=L.filter(x=>x.r).length;
-  return '<div class="flex flex-wrap justify-between items-center gap-2 mb-2"><div><div class="font-extrabold">Controle da semana</div><div class="text-xs text-gray-500">'+fd(s)+' a '+fd(maisD(s,6))+'</div></div><div class="flex items-center gap-2"><span class="text-lg font-extrabold '+(L.length&&ok===L.length?"text-green-700":"text-red-700")+'">'+ok+' de '+L.length+' feitas</span><select class="inp" style="width:auto;padding:.4rem .6rem;font-size:.85rem" onchange="semSel=+this.value;$(\'ctl\').innerHTML=vCtl()"><option value="0">Esta semana</option><option value="1" '+(semSel===1?"selected":"")+'>Semana passada</option><option value="2" '+(semSel===2?"selected":"")+'>Há 2 semanas</option></select></div></div>'+
+  return '<div class="flex flex-wrap justify-between items-center gap-2 mb-2"><div class="text-sm text-gray-600">'+fd(s)+' a '+fd(maisD(s,6))+'</div><div class="flex items-center gap-2"><span class="text-lg font-extrabold '+(L.length&&ok===L.length?"text-green-700":"text-red-700")+'">'+ok+' de '+L.length+' feitas</span><select class="inp" style="width:auto;padding:.4rem .6rem;font-size:.85rem" onchange="semSel=+this.value;$(\'ctl\').innerHTML=vCtl()"><option value="0">Esta semana</option><option value="1" '+(semSel===1?"selected":"")+'>Semana passada</option><option value="2" '+(semSel===2?"selected":"")+'>Há 2 semanas</option></select></div></div>'+
   (esp["1"].length?"":'<div class="rounded-xl bg-yellow-50 border border-yellow-400 p-3 text-sm mb-2"><b>Falta marcar as cidades do 1° atendimento.</b> Clique em Cidades e marque as que entregam toda semana.</div>')+
   '<div class="grid sm:grid-cols-2 gap-1.5">'+L.map(x=>'<div class="rounded-lg border p-2 text-sm '+(x.r?"bg-green-100 border-green-500":"bg-red-50 border-red-400")+'"><div class="flex justify-between gap-2"><b>'+E(cid(x.c))+'</b><span class="text-xs font-bold">'+x.t.name+'</span></div><div class="text-xs '+(x.r?"text-green-900":"text-red-800 font-bold")+'">'+(x.r?E(x.r.name)+' • '+fd(x.r.date)+(x.r.placa?' • '+E(nv(x.r)):""):"Falta entregar")+'</div></div>').join("")+'</div>';
 }
@@ -352,7 +390,7 @@ async function buscaAnt(){
   catch(e){toast("Não foi possível buscar. Verifique a internet.","err")}
 }
 function drw(){
-  $("ctl").innerHTML=vCtl();$("ba").className="bt "+(faltaBusca()?"bg-red-700 text-white":"bg-gray-300 text-gray-700");
+  const W=semL(semOf(nowD().date)),wo=W.filter(x=>x.r).length;$("bs").textContent="Semana ("+wo+" de "+W.length+")";$("bs").className="bt text-white "+(W.length&&wo===W.length?"bg-green-600":"bg-red-700");if($("ctl"))$("ctl").innerHTML=vCtl();$("ba").className="bt "+(faltaBusca()?"bg-red-700 text-white":"bg-gray-300 text-gray-700");
   const L=fil(),s=k=>L.reduce((a,r)=>a+(r[k]||0),0);
   $("kp").innerHTML=[["Inspeções",L.length,"bg-gray-100 text-gray-900"],["Em estado BOM",s("bom"),"bg-green-100 text-green-900"],["Irregulares",s("irr"),"bg-red-50 text-red-800"],["Ausentes",s("mis"),"bg-red-900 text-white"]].map(x=>'<div class="rounded-xl p-3 '+x[2]+'"><div class="text-xs font-semibold opacity-80">'+x[0]+'</div><div class="text-2xl font-extrabold">'+x[1]+'</div></div>').join("");
   $("top").innerHTML=vTop(L);
@@ -396,14 +434,15 @@ function waMsg(r){
 }
 function wa(id){
   const mine=blk&&blk.r.id===id,r=(rep&&rep.id===id)?rep:mine?blk.r:insp.find(x=>x.id===id);if(!r)return;
-  const n=waNum(cfg.wa);
+  const n=gr()?"":waNum(cfg.wa);
   window.open("https://wa.me/"+n+"?text="+encodeURIComponent(waMsg(r)),"_blank");
   if(mine){blk.open=true;setBlk(blk);if(v!=="admin")render()}
 }
-function openWa(){
-  modal('<div class="flex justify-between items-center mb-2"><h3 class="font-extrabold text-lg">Alerta por WhatsApp</h3><button onclick="modal()" class="text-2xl px-2">×</button></div><p class="text-xs text-gray-600 mb-3">Número que recebe os alertas (com 55 + DDD). Se deixar vazio, o WhatsApp pede para escolher o contato ou grupo. As fotos não vão junto na mensagem: ficam no Excel e no painel.</p><form onsubmit="saveWa(event)" class="grid gap-2"><input id="wn" class="inp" inputmode="numeric" placeholder="Ex.: 5516999999999" value="'+E(cfg.wa||"")+'"><button class="bt bg-red-700 text-white">Salvar</button></form>');
+function openWa(t){
+  t=t||cfg.waT;const b=(k,x)=>'<button type="button" class="bt border-2 '+(t===k?"border-red-700 bg-red-700 text-white":"border-gray-300 bg-gray-100 text-gray-800")+'" onclick="openWa(\''+k+'\')">'+x+'</button>';
+  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Alerta por WhatsApp</h3><button onclick="modal()" class="text-2xl px-2">×</button></div><p class="lb">Enviar os alertas para:</p><div class="grid grid-cols-2 gap-2 mb-3">'+b("g","Grupo")+b("n","Um número")+'</div><form onsubmit="saveWa(event,\''+t+'\')" class="grid gap-2">'+(t==="g"?'<input id="wg" class="inp" maxlength="60" required placeholder="Nome do grupo, ex.: Alertas Ferramentas" value="'+E(cfg.waG)+'"><p class="text-xs text-gray-600">O técnico escolhe o grupo na lista do WhatsApp e envia. Ele precisa participar do grupo e ter permissão para mandar mensagens.</p>':'<input id="wn" class="inp" inputmode="numeric" placeholder="Ex.: 5516999999999" value="'+E(cfg.wa||"")+'"><p class="text-xs text-gray-600">Com 55 + DDD. Se deixar vazio, o WhatsApp pede para escolher o contato.</p>')+'<button class="bt bg-red-700 text-white">Salvar</button></form><p class="text-xs text-gray-600 mt-2">As fotos não vão na mensagem: ficam no relatório e no painel.</p>');
 }
-function saveWa(e){e.preventDefault();cfg.wa=waNum($("wn").value);cfg.waV=2;sv("gc_cfg",cfg);pushCfg("main");modal();toast("Número salvo","ok")}
+function saveWa(e,t){e.preventDefault();cfg.waT=t;if(t==="g")cfg.waG=$("wg").value.trim();else cfg.wa=waNum($("wn").value);cfg.waV=2;sv("gc_cfg",cfg);pushCfg("main");modal();toast(t==="g"?"Grupo salvo":"Número salvo","ok")}
 /* Fotos ficam separadas na nuvem e são baixadas só quando alguém precisa vê-las. */
 async function fotosDe(rs){
   for(const r of rs){
@@ -454,38 +493,88 @@ function openTechs(){listModal("Técnicos",techs,"addTech","delTech","Nome compl
 function addTech(e){e.preventDefault();const n=$("ni").value.trim();if(n&&!techs.includes(n)){techs.push(n);techs.sort((a,b)=>a.localeCompare(b,"pt-BR"));sv("gc_techs",techs);pushCfg("main")}openTechs()}
 function delTech(i){if(confirm("Remover este técnico da lista?")){techs.splice(i,1);sv("gc_techs",techs);pushCfg("main");openTechs()}}
 
-/* ---------- MATERIAIS (por equipe, com foto, renomear e ordem) ---------- */
+/* ---------- MATERIAIS (por equipe e por grupo, com foto ou desenho) ---------- */
+let catAb="";
+const gruposDe=t=>[...grupos[t],...new Set(cats[t].map(x=>x.cat).filter(c=>!grupos[t].includes(c)))];
 function openCat(){
-  const T=cats[ct];
-  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Materiais do '+TN(ct)+' ('+T.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
-  '<p class="text-sm text-gray-700 mb-1">Escolha a equipe. Cada uma tem a sua própria lista:</p><div class="grid grid-cols-2 gap-2 mb-3">'+TEAMS.map(t=>'<button class="bt border-2 text-sm '+(ct===t.id?"bg-red-700 text-white border-red-700":"bg-gray-100 border-gray-300")+'" onclick="ct=\''+t.id+'\';openCat()">'+t.name+'</button>').join("")+'</div>'+
-  '<form onsubmit="addTool(event)" class="grid gap-2 bg-gray-50 p-3 rounded-xl mb-3"><input id="nn" required class="inp" placeholder="Nome da ferramenta"><input id="nc" class="inp" placeholder="Categoria"><button class="bt bg-gray-800 text-white">+ Adicionar ao '+TN(ct)+'</button></form>'+
-  '<p class="text-xs text-gray-500 mb-2">Use as setas para mudar a ordem do check-list.</p>'+
-  '<div class="divide-y border rounded-xl">'+T.map((t,i)=>'<div class="p-3 flex gap-3"><div class="flex flex-col gap-2 shrink-0"><button onclick="mv('+i+',-1)" class="w-14 h-14 rounded-xl bg-gray-800 text-white text-2xl font-extrabold active:bg-red-700 '+(i?"":"opacity-30")+'">↑</button><button onclick="mv('+i+',1)" class="w-14 h-14 rounded-xl bg-gray-800 text-white text-2xl font-extrabold active:bg-red-700 '+(i<T.length-1?"":"opacity-30")+'">↓</button></div>'+
-  '<div class="w-14 h-14 shrink-0 rounded-lg bg-gray-100 border overflow-hidden flex items-center justify-center">'+(t.photo?'<img src="'+t.photo+'" class="w-full h-full object-cover">':'<span class="text-gray-400 font-bold">'+(i+1)+'</span>')+'</div>'+
-  '<div class="min-w-0 flex-1"><div class="font-bold text-sm">'+E(t.name)+'</div><div class="text-xs text-gray-500">'+E(t.cat||"")+'</div><div class="flex flex-wrap gap-1.5 mt-1.5">'+
-  '<label class="px-2 py-1 rounded-lg bg-gray-800 text-white text-[11px] font-bold cursor-pointer">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="tph('+i+',event)"></label>'+
-  '<label class="px-2 py-1 rounded-lg bg-gray-100 text-[11px] font-bold cursor-pointer">Galeria<input type="file" accept="image/*" class="hidden" onchange="tph('+i+',event)"></label>'+
-  '<button onclick="ren('+i+')" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-gray-100">Renomear</button>'+
-  (t.photo?'<button onclick="rph('+i+')" class="px-2 py-1 rounded-lg text-[11px] font-bold text-red-700">Remover foto</button>':"")+
-  '<button onclick="del('+i+')" class="px-2 py-1 rounded-lg text-[11px] font-bold text-red-700">Excluir</button></div></div></div>').join("")+'</div>'+
-  '<button onclick="resetCat()" class="text-xs font-bold text-red-700 mt-3">Restaurar catálogo padrão desta equipe</button>');
+  const T=cats[ct],G=gruposDe(ct),cx=document.querySelector("#modal .overflow-y-auto"),y=cx&&$("catm")?cx.scrollTop:0,op=s=>G.map(g=>'<option '+(g===s?"selected":"")+'>'+E(g)+'</option>').join(""),p='class="px-2 py-1.5 rounded-lg text-xs font-bold ';
+  modal('<div id="catm" class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Materiais do '+TN(ct)+' ('+T.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
+  '<div class="grid grid-cols-2 gap-2 mb-3">'+TEAMS.map(t=>'<button class="bt border-2 text-sm '+(ct===t.id?"bg-red-700 text-white border-red-700":"bg-gray-100 border-gray-300")+'" onclick="ct=\''+t.id+'\';catAb=\'\';openCat()">'+t.name+'</button>').join("")+'</div>'+
+  '<form onsubmit="addTool(event)" class="grid gap-2 bg-gray-50 p-3 rounded-xl mb-3"><input id="nn" required class="inp" placeholder="Nome da nova ferramenta"><select id="nc" class="inp" aria-label="Grupo">'+op(catAb)+'</select><button class="bt bg-gray-800 text-white">+ Adicionar ao '+TN(ct)+'</button></form>'+
+  '<div class="flex justify-between items-center mb-2"><b>Grupos</b><button class="bt bg-gray-100 border border-gray-300 py-1.5" onclick="novoG()">+ Novo grupo</button></div><p class="text-xs text-gray-500 mb-2">Toque no grupo para abrir. As setas mudam a ordem no check-list.</p>'+
+  '<div class="space-y-2">'+G.map((g,gi)=>{
+    const Q=T.filter(t=>t.cat===g),ab=catAb===g;
+    return '<div class="border border-gray-300 rounded-xl overflow-hidden"><button data-g="'+E(g)+'" onclick="catAb=catAb===this.dataset.g?\'\':this.dataset.g;openCat()" aria-expanded="'+ab+'" class="w-full flex justify-between gap-2 p-3 text-sm font-bold text-left '+(ab?"bg-gray-800 text-white":"bg-gray-200")+'"><span>'+E(g)+'</span><span>'+Q.length+' '+(ab?"▴":"▾")+'</span></button>'+
+    (ab?'<div class="flex flex-wrap gap-1.5 p-2 bg-gray-50"><button onclick="renG('+gi+')" '+p+'bg-red-700 text-white">Renomear grupo</button><button onclick="mvG('+gi+',-1)" '+p+'bg-gray-200 '+(gi?"":"opacity-30")+'">↑ Subir grupo</button><button onclick="mvG('+gi+',1)" '+p+'bg-gray-200 '+(gi<G.length-1?"":"opacity-30")+'">↓ Descer grupo</button><button onclick="delG('+gi+')" '+p+'text-red-700">Excluir grupo</button></div>'+
+    (Q.length?'<div class="divide-y">'+Q.map((t,k)=>{const i=T.indexOf(t);return '<div class="p-2.5 flex gap-2.5"><div class="flex flex-col gap-1.5 shrink-0"><button aria-label="Subir" onclick="mv('+i+',-1)" class="w-11 h-11 rounded-xl bg-gray-800 text-white text-xl font-extrabold '+(k?"":"opacity-30")+'">↑</button><button aria-label="Descer" onclick="mv('+i+',1)" class="w-11 h-11 rounded-xl bg-gray-800 text-white text-xl font-extrabold '+(k<Q.length-1?"":"opacity-30")+'">↓</button></div>'+
+      '<div data-fc="'+t.id+'" class="w-14 h-14 shrink-0 rounded-lg bg-white border overflow-hidden flex items-center justify-center">'+figura(t,i+1,t.photo)+'</div>'+
+      '<div class="min-w-0 flex-1"><div class="font-bold text-sm">'+E(t.name)+'</div><select aria-label="Grupo de '+E(t.name)+'" class="inp mt-1" style="padding:.35rem .5rem;font-size:.8rem" onchange="mudaG('+i+',this.value)">'+op(t.cat)+'</select><div class="flex flex-wrap gap-1.5 mt-1.5">'+
+      '<label '+p+'bg-gray-800 text-white cursor-pointer">Tirar foto<input type="file" accept="image/*" capture="environment" class="hidden" onchange="tph('+i+',event)"></label><label '+p+'bg-gray-200 cursor-pointer">Galeria<input type="file" accept="image/*" class="hidden" onchange="tph('+i+',event)"></label>'+
+      '<button onclick="ren('+i+')" '+p+'bg-gray-200">Renomear</button>'+(t.photo||t.fv?'<button onclick="rph('+i+')" '+p+'text-red-700">Remover foto</button>':"")+'<button onclick="del('+i+')" '+p+'text-red-700">Excluir</button></div></div></div>'}).join("")+'</div>':'<p class="p-3 text-sm text-gray-500">Grupo vazio.</p>'):"")+'</div>'}).join("")+'</div>'+
+  '<button onclick="resetCat()" class="text-xs font-bold text-red-700 mt-3">Restaurar a lista padrão desta equipe</button>');
+  const n=document.querySelector("#modal .overflow-y-auto");if(n)n.scrollTop=y;
 }
-function mv(i,n){const T=cats[ct],j=i+n;if(j<0||j>=T.length)return;[T[i],T[j]]=[T[j],T[i]];svc(ct);openCat()}
-function addTool(e){e.preventDefault();cats[ct].push({id:"t"+Date.now(),name:$("nn").value.trim(),cat:$("nc").value.trim()||"Ferramenta"});svc(ct);openCat()}
-async function tph(i,ev){const f=ev.target.files[0];if(!f)return;try{cats[ct][i].photo=await comp(f,600,.7);svc(ct);openCat();toast("Foto salva","ok")}catch(e){toast("Erro ao processar a foto","err")}}
-function rph(i){delete cats[ct][i].photo;svc(ct);openCat()}
+const limG=s=>String(s||"").replace(/\s+/g," ").trim().slice(0,40);
+function novoG(){const n=limG(prompt("Nome do novo grupo:"));if(!n)return;const G=gruposDe(ct),ja=G.find(g=>ck(g)===ck(n));if(ja){toast("Este grupo já existe","err");catAb=ja}else{grupos[ct]=G.concat(n);catAb=n;svc(ct)}openCat()}
+function renG(i){
+  const G=gruposDe(ct),a=G[i],n=limG(prompt("Novo nome do grupo:",a));if(!n||n===a)return;
+  const ja=G.find(g=>g!==a&&ck(g)===ck(n));
+  if(ja&&!confirm('Já existe o grupo "'+ja+'". Juntar os dois?'))return;
+  const f=ja||n;cats[ct].forEach(t=>{if(t.cat===a)t.cat=f});grupos[ct]=ja?G.filter(g=>g!==a):G.map(g=>g===a?n:g);catAb=f;svc(ct);openCat();
+}
+function mvG(i,n){const G=gruposDe(ct),j=i+n;if(j<0||j>=G.length)return;[G[i],G[j]]=[G[j],G[i]];grupos[ct]=G;svc(ct);openCat()}
+function delG(i){const G=gruposDe(ct);if(cats[ct].some(t=>t.cat===G[i]))return toast("Este grupo tem ferramentas. Mude-as de grupo antes de excluir.","err");grupos[ct]=G.filter((_,k)=>k!==i);catAb="";svc(ct);openCat()}
+function mudaG(i,g){cats[ct][i].cat=g;svc(ct);openCat();toast("Ferramenta movida para "+g,"ok")}
+function mv(i,n){const T=cats[ct];let j=i+n;while(T[j]&&T[j].cat!==T[i].cat)j+=n;if(!T[j])return;[T[i],T[j]]=[T[j],T[i]];svc(ct);openCat()}
+function addTool(e){e.preventDefault();const g=$("nc").value||"Outros";cats[ct].push({id:"t"+Date.now(),name:$("nn").value.trim(),cat:g});catAb=g;svc(ct);openCat();toast("Ferramenta adicionada","ok")}
+async function tph(i,ev){const f=ev.target.files[0],t=cats[ct][i];if(!f)return;try{t.photo=await comp(f,600,.7);delete t.fv;delete t.pv;svc(ct);openCat();toast("Foto salva","ok")}catch(e){toast("Erro ao processar a foto","err")}}
+function tiraF(tm,t){const tinha=t.fv;delete t.photo;delete t.fv;delete t.pv;idb.del("ft:"+tm+"_"+t.id).catch(()=>{});if(tinha&&fb&&admin)fb.S.deleteDoc(fb.S.doc(fb.db,"config","foto_"+tm+"_"+t.id)).catch(()=>{})}
+function rph(i){tiraF(ct,cats[ct][i]);svc(ct);openCat()}
 function ren(i){const n=prompt("Novo nome da ferramenta:",cats[ct][i].name);if(n&&n.trim()){cats[ct][i].name=n.trim();svc(ct);openCat()}}
-function del(i){if(cats[ct].length<=1)return toast("A equipe precisa ter ao menos 1 ferramenta","err");if(confirm("Excluir esta ferramenta da equipe?")){cats[ct].splice(i,1);svc(ct);openCat()}}
-function resetCat(){if(confirm("Restaurar o catálogo padrão? Fotos, nomes e ordem desta equipe serão perdidos.")){cats[ct]=mk();svc(ct);openCat()}}
+function del(i){if(cats[ct].length<=1)return toast("A equipe precisa ter ao menos 1 ferramenta","err");if(confirm("Excluir esta ferramenta da equipe?")){tiraF(ct,cats[ct][i]);cats[ct].splice(i,1);svc(ct);openCat()}}
+function resetCat(){if(confirm("Restaurar a lista padrão? Fotos, nomes, grupos e ordem desta equipe serão perdidos.")){cats[ct].forEach(t=>tiraF(ct,t));cats[ct]=ct==="1"?mk1():mk();grupos[ct]=ct==="1"?GR1.slice():[];if(ct==="2")agrupa2();catAb="";svc(ct);openCat()}}
+/* Lista do 1° atendimento: entra sozinha uma vez, guardando a anterior e aproveitando as fotos de mesmo nome. */
+async function instala1(antes){
+  const old=cats["1"];
+  if(antes)await tmo(fb.S.setDoc(fb.S.doc(fb.db,"config","cat1_anterior"),{items:JSON.parse(JSON.stringify(antes)),em:Date.now()}),30000);
+  cats["1"]=mk1().map(t=>{const o=old.find(x=>ck(x.name)===ck(t.name));return o&&o.photo?Object.assign(t,{photo:o.photo}):t});
+  grupos["1"]=GR1.slice();await svc("1");toast("Lista do 1° atendimento atualizada: "+cats["1"].length+" itens","ok");
+}
+function agrupa2(){cats["2"].forEach(t=>{const l=L1.find(x=>x[3]===icDe(t));t.cat=l?l[2]:/epi|[oó]culos|luva|capacete/i.test(t.name)?"Segurança":/mult[ií]metro|torqu[ií]metro|man[oô]metro/i.test(t.name)?"Medição":"Outros"});grupos["2"]=GR1.concat("Outros").filter(g=>cats["2"].some(t=>t.cat===g))}
 
 /* ---------- SINCRONIZAÇÃO DE CONFIGURAÇÕES ---------- */
-const cfgData=n=>n==="main"?{cities:cities,techs:techs,esp:esp,veic:veic,wa:cfg.wa||"",waV:2}:{items:cats[n.slice(3)]};
+const cfgData=n=>n==="main"?{cities:cities,techs:techs,esp:esp,veic:veic,wa:cfg.wa||"",waV:2,waT:cfg.waT,waG:cfg.waG}:{items:limpaF(cats[n.slice(3)]),grupos:gruposDe(n.slice(3)),lv:1};
+/* Fotos das ferramentas: cada uma em um documento. O aparelho baixa uma vez e guarda. */
+const limpaF=T=>T.map(x=>{const y=Object.assign({},x);delete y.photo;delete y.pv;return y});
+const semF=T=>T.map(x=>{if(!x.fv)return x;const y=Object.assign({},x);delete y.photo;delete y.pv;return y});
+const svLocal=t=>{const r=sv("gc_cat_"+t,semF(cats[t]));sv("gc_gru_"+t,grupos[t]);return r};
+async function subFotos(t){
+  for(const x of cats[t].slice())if(x.photo&&!x.fv){const f=x.photo,k=Date.now();await tmo(fb.S.setDoc(fb.S.doc(fb.db,"config","foto_"+t+"_"+x.id),{img:f,v:k}),30000);if(x.photo===f){x.fv=k;x.pv=k;await idb.set("ft:"+t+"_"+x.id,{v:k,img:f}).catch(()=>{})}}
+}
+let baixando=false;
+async function baixaFotos(){
+  if(baixando)return;baixando=true;
+  try{
+    for(const t of ["1","2"])for(const x of cats[t].slice()){
+      if(!x.fv||(x.photo&&x.pv===x.fv))continue;
+      const k="ft:"+t+"_"+x.id;let g=await idb.get(k).catch(()=>null);
+      if(!g||g.v!==x.fv){if(!fb)continue;const s=await tmo(fb.S.getDoc(fb.S.doc(fb.db,"config","foto_"+t+"_"+x.id)),30000);if(!s.exists())continue;g={v:x.fv,img:s.data().img};await idb.set(k,g).catch(()=>{})}
+      const y=cats[t].find(z=>z.id===x.id);if(y&&y.fv===x.fv){y.photo=g.img;y.pv=x.fv;pinta(t,y)}
+    }
+  }catch(e){}
+  baixando=false;
+}
+/* Troca só a figura na tela, sem redesenhar o que o técnico está preenchendo. */
+function pinta(t,x){
+  if(d&&d.team===t){const e=document.querySelector('[data-f="'+x.id+'"]');if(e)e.innerHTML=figura(x,e.dataset.n,x.photo)}
+  if(ct===t){const e=document.querySelector('[data-fc="'+x.id+'"]');if(e)e.innerHTML=figura(x,"",x.photo)}
+}
+
 async function pushCfg(n){
   if(!fb||!admin)return;
   try{
+    if(n!=="main"){await subFotos(n.slice(3));svLocal(n.slice(3))}
     const c=JSON.parse(JSON.stringify(cfgData(n)));c.updatedAt=Date.now();
-    if(JSON.stringify(c).length>900000){c.items.forEach(i=>delete i.photo);toast("Fotos das ferramentas grandes demais para a nuvem. Enviado sem fotos.","err")}
     await tmo(fb.S.setDoc(fb.S.doc(fb.db,"config",n),c));
   }catch(e){toast("Falha ao enviar para a nuvem. Verifique a internet.","err")}
 }
@@ -497,22 +586,24 @@ async function pullCfg(){
       if(!x.exists()){if(admin)await pushCfg(n);continue}
       const c=x.data();
       if(n==="main"){
-        const a=JSON.stringify([cities,techs,esp,veic,cfg.wa||""]);
-        cities=c.cities||cities;techs=c.techs||techs;if(c.esp)esp=Object.assign({"1":[],"2":[]},c.esp);veic=c.veic||veic;if(c.waV)cfg.wa=c.wa||"";
-        if(a!==JSON.stringify([cities,techs,esp,veic,cfg.wa||""])){ch=true;sv("gc_cities",cities);sv("gc_techs",techs);sv("gc_esp",esp);sv("gc_veic",veic);sv("gc_cfg",cfg)}
+        const a=JSON.stringify([cities,techs,esp,veic,cfg.wa||"",cfg.waT,cfg.waG]);
+        cities=c.cities||cities;techs=c.techs||techs;if(c.esp)esp=Object.assign({"1":[],"2":[]},c.esp);veic=c.veic||veic;if(c.waV)cfg.wa=c.wa||"";if(c.waT){cfg.waT=c.waT;cfg.waG=c.waG||""}
+        if(a!==JSON.stringify([cities,techs,esp,veic,cfg.wa||"",cfg.waT,cfg.waG])){ch=true;sv("gc_cities",cities);sv("gc_techs",techs);sv("gc_esp",esp);sv("gc_veic",veic);sv("gc_cfg",cfg)}
       }else{
         const t=n.slice(3);
-        if(c.items&&JSON.stringify(c.items)!==JSON.stringify(cats[t])){
+        if(c.items&&(c.items.some(i=>i.photo)||JSON.stringify([limpaF(c.items),c.grupos||[]])!==JSON.stringify([limpaF(cats[t]),grupos[t]]))){
           const old=cats[t];
-          cats[t]=c.items.map(i=>{if(i.photo)return i;const o=old.find(z=>z.id===i.id);return o&&o.photo?Object.assign({},i,{photo:o.photo}):i});
-          ch=true;sv("gc_cat_"+t,cats[t]);
+          cats[t]=c.items.map(i=>{if(i.photo)return i;const o=old.find(z=>z.id===i.id);return o&&o.photo&&o.fv===i.fv?Object.assign({},i,{photo:o.photo,pv:o.pv}):i});
+          grupos[t]=c.grupos||[];ch=true;svLocal(t);
         }
+        if(admin&&t==="1"&&c.lv!==1){await instala1(c.items);ch=true}
+        if(admin&&t==="2"&&!c.grupos){agrupa2();await svc("2");ch=true}
       }
     }catch(e){}
   }
   return ch;
 }
-document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&fb){const ch=await pullCfg();ouveSem();flush();if(ch&&v==="home"&&!d){colhe();render()}else drSem()}});
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&fb){const ch=await pullCfg();baixaFotos();ouveSem();flush();if(ch&&v==="home"&&!d){colhe();render()}else drSem()}});
 addEventListener("online",()=>fb?flush():fbInit());
 
 /* ---------- FIREBASE (banco gratuito) ---------- */
@@ -527,7 +618,7 @@ async function fbInit(){
     await new Promise(ok=>{const p=U.onAuthStateChanged(auth,()=>{setTimeout(()=>p&&p());ok()},ok)});
     fb={db:S.getFirestore(app),S:S,U:U,auth:auth};
     admin=!!auth.currentUser&&!auth.currentUser.isAnonymous;await entraTec();
-    const ch=await pullCfg();ouveSem();flush();
+    const ch=await pullCfg();baixaFotos();ouveSem();flush();
     if(v==="admin"||(ch&&v==="home"&&!d)){colhe();render()}
   }catch(x){fb=null;toast("Sem conexão com a nuvem. O check-list fica salvo no aparelho.","err")}
   ligando=false;
@@ -587,6 +678,7 @@ async function push(r){
 
 $("vs").textContent="Versão "+VERSAO;
 render();
+baixaFotos();
 idb.get("draft").then(x=>{if(x&&!d){draft=x;if(v==="home"){colhe();render()}}}).catch(()=>{});
 sv("gc_cfg",cfg);fbInit();
 /* ---------- ATUALIZAÇÃO AUTOMÁTICA ---------- */
