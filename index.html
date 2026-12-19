@@ -41,7 +41,7 @@ const TN=id=>(TEAMS.find(t=>t.id===id)||{}).name||"";
 const DEF=[["Explosímetro / detector de gases","Segurança"],["Manômetro digital / teste de estanqueidade","Ensaio de pressão"],["Chave grifo 14\" e 18\"","Tubulação metálica"],["Rosqueadeira manual","Tubulação metálica"],["Cortador de tubos","Corte"],["Maçarico de brasagem","Junção"],["Termofusora PEAD","Redes PEAD"],["Torquímetro","Aperto controlado"],["Multímetro digital CAT III","Instrumentação"],["Flangeador e alargador","Conformação"],["Jogo de chaves fixas, estrela e Allen","Montagem geral"],["EPIs (óculos, luvas, calçado)","EPI"]];
 const CITIES=["Araraquara - SP","São Carlos - SP","Ribeirão Preto - SP","Bauru - SP","Araçatuba - SP","Presidente Prudente - SP","Ibitinga - SP","Campinas - SP","São Paulo - SP"];
 const ACTS=["Manutenção corretiva","Substituição imediata da ferramenta","Calibração / aferição técnica","Limpeza, lubrificação ou reparo de peça","Afastamento imediato de uso (risco)"];
-const VERSAO=7;
+const VERSAO=8;
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,x)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?x:v}catch(e){return x}};
@@ -347,20 +347,68 @@ async function esqueci(){const m=$("ae").value.trim();if(!m)return toast("Digite
 async function saiAdm(){try{await fb.U.signOut(fb.auth)}catch(e){}admin=false;antigas="";await entraTec();ouveSem();newI()}
 const fil=()=>insp.filter(r=>(!fl.q||r.name.toLowerCase().includes(fl.q.toLowerCase())||(npl(fl.q)&&npl((r.modelo||"")+(r.placa||"")).includes(npl(fl.q))))&&(!fl.team||r.team===fl.team)&&(!fl.city||r.city===fl.city)&&(!fl.from||r.date>=fl.from)&&(!fl.to||r.date<=fl.to)&&(fl.kind==="ISS"?r.irr+r.mis>0:fl.kind==="IRR"?r.irr>0:fl.kind==="MIS"?r.mis>0:true));
 const D30=()=>maisD(nowD().date,-30);
-let antigas="",semSel=0;
+let antigas="",semSel=0,flAb=false;
 const faltaBusca=()=>{const a=fl.from||fl.to;return !!a&&(!fl.from||fl.from<D30())&&antigas!==fl.from+"|"+fl.to};
+const KD={ISS:"Com problema",IRR:"Só irregulares",MIS:"Só ausências"};
+const resumoF=()=>[fl.q,TN(fl.team),cid(fl.city),fl.from||fl.to?(fl.from?fd(fl.from):"...")+" a "+(fl.to?fd(fl.to):"..."):"",KD[fl.kind]].filter(Boolean).join(" • ");
+function limpaFl(){fl={q:"",team:"",city:"",from:"",to:"",kind:""};antigas="";render()}
+function abreF(){flAb=!flAb;$("fcs").classList.toggle("hidden",!flAb);$("bf").innerHTML="Filtrar "+(flAb?"▴":"▾");$("bf").setAttribute("aria-expanded",flAb)}
 function vAdmin(){
-  const cs=[...new Set(insp.map(x=>x.city))].sort(),b='<button class="bt bg-gray-100 border border-gray-300" onclick="';
-  return '<div class="space-y-3"><div class="card space-y-3"><div class="flex justify-between items-center gap-2"><h1 class="text-xl font-extrabold text-gray-800">Painel administrativo</h1><button class="bt bg-gray-100 border border-gray-300 py-1.5" onclick="saiAdm()">Sair</button></div><div class="flex flex-wrap gap-2"><button class="bt bg-red-700 text-white" onclick="xl(fil(),\'consolidado_\'+nowD().date)">Relatório em Excel</button><button id="bs" class="bt text-white" onclick="openSem()"></button><button class="bt bg-gray-800 text-white" onclick="openCat()">Materiais ('+cats["1"].length+'/'+cats["2"].length+')</button>'+b+'openCities()">Cidades ('+cities.length+')</button>'+b+'openVeic()">Veículos ('+veic.length+')</button>'+b+'openTechs()">Técnicos ('+techs.length+')</button>'+b+'openWa()">WhatsApp</button><button class="bt bg-gray-100 border border-red-700 text-red-700" onclick="delFiltered()">Excluir listadas</button></div></div>'+
-  '<div id="kp" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>'+
-  '<div class="card grid grid-cols-2 sm:grid-cols-3 gap-2 items-end">'+
+  const cs=[...new Set(insp.map(x=>x.city))].sort();
+  return '<div class="space-y-3"><div class="card space-y-3"><div class="flex justify-between items-center gap-2"><h1 class="text-xl font-extrabold text-gray-800">Painel administrativo</h1><button class="bt bg-gray-100 border border-gray-300 py-1.5" onclick="saiAdm()">Sair</button></div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><button class="bt bg-red-700 text-white" onclick="xl(fil(),\'relatorio_\'+nowD().date)">Relatório</button><button id="bs" class="bt text-white" onclick="openSem()"></button><button class="bt bg-gray-800 text-white" onclick="openCad()">Cadastrar</button><button class="bt bg-gray-100 border border-red-700 text-red-700" onclick="openDel()">Excluir</button></div></div>'+
+  '<div class="card" style="padding:.6rem .75rem"><div class="flex items-center gap-2"><button id="bf" class="bt bg-gray-200 py-2 shrink-0" aria-expanded="'+flAb+'" onclick="abreF()">Filtrar '+(flAb?"▴":"▾")+'</button><div id="fr" class="flex-1 min-w-0 text-xs"></div><b id="fn" class="text-sm shrink-0"></b></div>'+
+  '<div id="fcs" class="'+(flAb?"":"hidden")+'"><div class="grid grid-cols-2 sm:grid-cols-3 gap-2 items-end mt-3">'+
   '<input class="inp col-span-2 sm:col-span-1" placeholder="Buscar técnico ou veículo" value="'+E(fl.q)+'" oninput="fl.q=this.value;drw()">'+
   '<select class="inp" onchange="fl.team=this.value;drw()"><option value="">Todas as equipes</option>'+TEAMS.map(t=>'<option value="'+t.id+'" '+(fl.team===t.id?"selected":"")+'>'+t.name+'</option>').join("")+'</select>'+
   '<select class="inp" onchange="fl.city=this.value;drw()"><option value="">Todas as cidades</option>'+cs.map(c=>'<option '+(fl.city===c?"selected":"")+'>'+E(c)+'</option>').join("")+'</select>'+
   '<label class="lb">Início<input type="date" class="inp mt-1" value="'+fl.from+'" onchange="fl.from=this.value;drw()"></label><label class="lb">Término<input type="date" class="inp mt-1" value="'+fl.to+'" onchange="fl.to=this.value;drw()"></label>'+
   '<select class="inp col-span-2 sm:col-span-1 mb-1" onchange="fl.kind=this.value;drw()"><option value="">Todas as inspeções</option><option value="ISS" '+(fl.kind==="ISS"?"selected":"")+'>Com irregularidade ou ausência</option><option value="IRR" '+(fl.kind==="IRR"?"selected":"")+'>Só irregulares</option><option value="MIS" '+(fl.kind==="MIS"?"selected":"")+'>Só ausências</option></select>'+
-  '<button id="ba" class="bt" onclick="buscaAnt()">Buscar antigas</button><button class="bt bg-gray-100 border border-gray-300" onclick="fl={q:\'\',team:\'\',city:\'\',from:\'\',to:\'\',kind:\'\'};antigas=\'\';render()">Limpar</button></div>'+
+  '<button id="ba" class="bt" onclick="buscaAnt()">Buscar antigas</button><button class="bt bg-gray-100 border border-gray-300" onclick="limpaFl()">Limpar</button></div></div></div>'+
   '<div id="top"></div><div id="lst" class="space-y-3"></div></div>';
+}
+/* ---------- CADASTRAR ---------- */
+function openCad(){
+  const b=(f,t,n,x)=>'<button onclick="'+f+'()" class="w-full flex justify-between items-center gap-3 rounded-xl border border-gray-300 bg-gray-50 p-3.5 text-left"><span><b>'+t+'</b><br><span class="text-xs text-gray-500">'+x+'</span></span><span class="font-extrabold text-gray-600 shrink-0">'+n+' ›</span></button>';
+  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Cadastrar</h3><button aria-label="Fechar" onclick="modal();render()" class="text-2xl px-2">×</button></div><div class="space-y-2">'+
+  b("openCat","Materiais",cats["1"].length+" / "+cats["2"].length,"Ferramentas, fotos e grupos do 1° e do 2° atendimento")+b("openTechs","Técnicos",techs.length,"Nomes que aparecem na primeira tela")+b("openCities","Cidades",cities.length,"E quais entregam toda semana")+b("openVeic","Veículos",veic.length,"Modelo, placa e atendimento")+b("openWa","WhatsApp","","Grupo ou número que recebe os alertas")+'</div>');
+}
+/* ---------- EXCLUIR: escolha, resumo e confirmação ---------- */
+let dl={m:"",de:"",ate:"",L:[]};
+function openDel(){dl={m:"",de:"",ate:"",L:[]};telaDel()}
+const cabD='<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Excluir inspeções</h3><button aria-label="Fechar" onclick="modal()" class="text-2xl px-2">×</button></div>';
+function telaDel(){
+  const b=(k,t,x)=>'<button type="button" aria-pressed="'+(dl.m===k)+'" onclick="dl.m=\''+k+'\';telaDel()" class="w-full rounded-xl border-2 p-3 text-left '+(dl.m===k?"border-red-700 bg-red-50":"border-gray-300 bg-gray-50")+'"><b>'+t+'</b><br><span class="text-xs text-gray-600">'+x+'</span></button>';
+  modal(cabD+'<p class="lb">O que você quer excluir?</p><div class="space-y-2">'+b("data","Por data","Só as inspeções do período que você escolher")+
+  (dl.m==="data"?'<div class="grid grid-cols-2 gap-2"><label class="lb">Início<input type="date" id="dd" class="inp mt-1" value="'+dl.de+'" onchange="dl.de=this.value"></label><label class="lb">Término<input type="date" id="da" class="inp mt-1" value="'+dl.ate+'" onchange="dl.ate=this.value"></label></div>':"")+
+  b("tudo","Tudo","Todas as inspeções, inclusive as antigas")+'</div><p class="text-xs text-gray-500 my-3">Ferramentas, técnicos, cidades e veículos não são apagados.</p><button id="dc" class="bt bg-gray-800 text-white w-full '+(dl.m?"":"opacity-40")+'" '+(dl.m?"":"disabled")+' onclick="juntaDel()">Continuar</button>');
+}
+async function juntaDel(){
+  if(dl.m==="data"){
+    dl.de=$("dd").value;dl.ate=$("da").value;
+    if(!dl.de&&!dl.ate)return toast("Preencha o Início ou o Término","err");
+    if(dl.de&&dl.ate&&dl.de>dl.ate)return toast("O início está depois do término","err");
+  }
+  if(!fb)return toast("Sem conexão com a nuvem. Nada foi excluído.","err");
+  $("dc").disabled=true;$("dc").textContent="Conferindo...";
+  const a=dl.m==="data"&&dl.de||"0000",z=dl.m==="data"&&dl.ate||"9999",m=new Map(insp.filter(r=>r.date>=a&&r.date<=z).map(r=>[r.id,r]));
+  try{const s=await tmo(fb.S.getDocs(fb.S.query(fb.S.collection(fb.db,"inspections"),...(dl.m==="data"?[fb.S.where("date",">=",a),fb.S.where("date","<=",z)]:[]))),60000);s.forEach(x=>{const r=x.data();if(r&&r.id&&!m.has(r.id))m.set(r.id,r)})}
+  catch(e){toast("Não consegui conferir na nuvem. Nada foi excluído.","err");return telaDel()}
+  dl.L=[...m.values()].sort((p,q)=>p.date<q.date?-1:1);
+  if(!dl.L.length){toast("Nenhuma inspeção nesse período","err");return telaDel()}
+  avisoDel();
+}
+const qtD=()=>dl.L.length===1?"1 inspeção":dl.L.length+" inspeções";
+function avisoDel(){
+  modal(cabD+'<div class="rounded-xl border-2 border-red-700 bg-red-50 p-4 text-red-900 mb-3"><div class="text-xl font-extrabold">'+qtD()+'</div><div class="text-sm">de '+fd(dl.L[0].date)+' a '+fd(dl.L[dl.L.length-1].date)+', com as fotos</div></div><p class="text-sm mb-3">Depois de excluir, não dá para recuperar. Se precisar guardar, baixe o relatório antes.</p><div class="space-y-2"><button class="bt bg-gray-100 border border-gray-400 w-full" onclick="xl(dl.L,\'copia_antes_de_excluir_\'+nowD().date)">Baixar relatório antes</button><button class="bt bg-red-700 text-white w-full" onclick="certezaDel()">Continuar para excluir</button><button class="bt bg-gray-800 text-white w-full" onclick="modal()">Cancelar</button></div>');
+}
+function certezaDel(){
+  modal(cabD+'<p class="text-lg font-extrabold text-red-800 mb-1">Tem certeza?</p><p class="text-sm mb-3">Serão excluídas <b>'+qtD()+'</b>. Não dá para desfazer.</p><label class="lb">Para confirmar, digite EXCLUIR<input id="dx" class="inp mt-1" autocomplete="off" autocapitalize="characters" oninput="okDel()"></label><div class="space-y-2 mt-3"><button id="db" disabled class="bt bg-red-700 text-white w-full opacity-40" onclick="fazDel()">Excluir '+qtD()+'</button><button class="bt bg-gray-800 text-white w-full" onclick="modal()">Cancelar</button></div>');
+}
+const okDel=()=>{const o=$("dx").value.trim().toUpperCase()==="EXCLUIR";$("db").disabled=!o;$("db").classList.toggle("opacity-40",!o)};
+async function fazDel(){
+  if($("dx").value.trim().toUpperCase()!=="EXCLUIR")return;
+  modal('<p class="font-extrabold text-lg">Excluindo...</p><p id="dp" class="text-sm text-gray-600">0 de '+dl.L.length+'</p><p class="text-sm mt-2">Não feche esta página.</p>');
+  await apaga(dl.L,n=>{if($("dp"))$("dp").textContent=n+" de "+dl.L.length});dl.L=[];modal();if(v==="admin")render();
 }
 /* Controle da semana: uma inspeção por cidade e equipe. A placa usada aparece, mas não muda a conta. */
 function semL(s){
@@ -379,7 +427,7 @@ function vCtl(){
 function vTop(L){
   const m=new Map();L.forEach(r=>r.items.forEach(i=>{if(i.c==="BOM")return;const x=m.get(i.name)||{n:i.name,i:0,a:0};i.c==="IRREGULAR"?x.i++:x.a++;m.set(i.name,x)}));
   const T=[...m.values()].sort((a,b)=>b.i+b.a-a.i-a.a||a.n.localeCompare(b.n)).slice(0,8);if(!T.length)return "";const mx=T[0].i+T[0].a;
-  return '<details class="card" '+($("top")&&$("top").querySelector("details[open]")?"open":"")+'><summary class="font-extrabold cursor-pointer">Ferramentas que mais dão problema</summary><div class="text-xs text-gray-500 mt-1 mb-2">Segue os filtros acima. Vermelho: irregular. Vinho: não possui.</div>'+T.map(x=>'<div class="text-sm mb-2"><div class="flex justify-between gap-2"><span>'+E(x.n)+'</span><b>'+(x.i+x.a)+'</b></div><div class="h-2 bg-gray-200 rounded-full overflow-hidden flex"><div class="bg-red-600" style="width:'+x.i/mx*100+'%"></div><div class="bg-red-900" style="width:'+x.a/mx*100+'%"></div></div></div>').join("")+'</details>';
+  return '<details class="card" '+($("top")&&$("top").querySelector("details[open]")?"open":"")+'><summary class="font-extrabold cursor-pointer">Histórico de ferramentas irregulares e ausentes</summary><div class="text-xs text-gray-500 mt-1 mb-2">Segue os filtros acima. Vermelho: irregular. Vinho: não possui.</div>'+T.map(x=>'<div class="text-sm mb-2"><div class="flex justify-between gap-2"><span>'+E(x.n)+'</span><b>'+(x.i+x.a)+'</b></div><div class="h-2 bg-gray-200 rounded-full overflow-hidden flex"><div class="bg-red-600" style="width:'+x.i/mx*100+'%"></div><div class="bg-red-900" style="width:'+x.a/mx*100+'%"></div></div></div>').join("")+'</details>';
 }
 async function buscaAnt(){
   if(!fl.from&&!fl.to)return toast("Preencha o Início ou o Término","err");
@@ -391,16 +439,16 @@ async function buscaAnt(){
 }
 function drw(){
   const W=semL(semOf(nowD().date)),wo=W.filter(x=>x.r).length;$("bs").textContent="Semana ("+wo+" de "+W.length+")";$("bs").className="bt text-white "+(W.length&&wo===W.length?"bg-green-600":"bg-red-700");if($("ctl"))$("ctl").innerHTML=vCtl();$("ba").className="bt "+(faltaBusca()?"bg-red-700 text-white":"bg-gray-300 text-gray-700");
-  const L=fil(),s=k=>L.reduce((a,r)=>a+(r[k]||0),0);
-  $("kp").innerHTML=[["Inspeções",L.length,"bg-gray-100 text-gray-900"],["Em estado BOM",s("bom"),"bg-green-100 text-green-900"],["Irregulares",s("irr"),"bg-red-50 text-red-800"],["Ausentes",s("mis"),"bg-red-900 text-white"]].map(x=>'<div class="rounded-xl p-3 '+x[2]+'"><div class="text-xs font-semibold opacity-80">'+x[0]+'</div><div class="text-2xl font-extrabold">'+x[1]+'</div></div>').join("");
+  const L=fil();
+  const rf=resumoF();$("fn").textContent=L.length===1?"1 inspeção":L.length+" inspeções";$("fr").innerHTML=rf?'<span class="inline-flex items-center gap-1 max-w-full bg-red-50 border border-red-300 text-red-800 font-bold rounded-full pl-3 pr-1 py-0.5"><span class="truncate">'+E(rf)+'</span><button aria-label="Limpar filtros" class="px-2 text-base" onclick="limpaFl()">×</button></span>':"";
   $("top").innerHTML=vTop(L);
   $("lst").innerHTML=L.length?L.map(card).join(""):'<div class="card text-center text-sm text-gray-500">Nenhuma inspeção encontrada.</div>';
 }
 function card(r){
   const ir=r.items.filter(i=>i.c==="IRREGULAR"),ms=r.items.filter(i=>i.c==="NÃO POSSUI");
   return '<div class="card"><div class="flex flex-wrap justify-between gap-2"><div><b>'+E(r.name)+'</b> <span class="text-xs bg-gray-100 rounded-full px-2 py-0.5">'+E(r.teamName||"sem equipe")+'</span> <span class="text-xs bg-gray-100 rounded-full px-2 py-0.5">'+E(r.city)+'</span>'+(r.placa?' <span class="text-xs bg-gray-100 rounded-full px-2 py-0.5 font-bold">'+E(nv(r))+'</span>':'')+'<div class="text-xs text-gray-500">'+fd(r.date)+' '+E(r.time)+' • '+E(r.id)+'</div></div>'+
-  '<div class="flex gap-1.5 items-center text-xs font-bold"><span class="bg-green-100 text-green-800 rounded px-2 py-1">'+r.bom+' BOM</span><span class="bg-red-100 text-red-800 rounded px-2 py-1">'+r.irr+' IRR</span><span class="bg-red-900 text-white rounded px-2 py-1">'+r.mis+' AUS</span>'+(r.irr+r.mis>0?'<button class="bt bg-green-600 text-white py-1.5" onclick="wa(\''+r.id+'\')">WhatsApp</button>':'')+'<button class="bt bg-gray-800 text-white py-1.5" onclick="view(\''+r.id+'\')">Ver</button><button class="bt bg-gray-100 border border-red-700 text-red-700 py-1.5" onclick="delInsp(\''+r.id+'\')">Excluir</button></div></div>'+
-  ir.map(i=>'<div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-sm"><b>'+E(i.name)+'</b><br>Problema: '+E(i.desc)+'<br>Providência: '+E(i.act)+'<div class="flex gap-1.5 mt-1">'+((i.nf||0)>(i.ph||[]).length?'<button class="text-xs font-bold text-red-700 underline" onclick="verFotos(\''+r.id+'\')">Ver '+i.nf+' foto(s)</button>':'')+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-12 h-12 object-cover rounded" onclick="zoom('+zp(s)+')">').join("")+'</div></div>').join("")+
+  '<div class="flex flex-wrap gap-1.5 items-center text-xs font-bold"><span class="bg-green-100 text-green-800 rounded px-2 py-1">'+r.bom+' BOM</span><span class="bg-red-100 text-red-800 rounded px-2 py-1">'+r.irr+' IRR</span><span class="bg-red-900 text-white rounded px-2 py-1">'+r.mis+' AUS</span>'+(r.irr+r.mis>0?'<button class="bt bg-green-600 text-white py-1.5" onclick="wa(\''+r.id+'\')">WhatsApp</button>':'')+'<button class="bt bg-gray-800 text-white py-1.5" onclick="view(\''+r.id+'\')">Ver</button><button class="bt bg-gray-100 border border-red-700 text-red-700 py-1.5" onclick="delInsp(\''+r.id+'\')">Excluir</button></div></div>'+
+  ir.map(i=>'<div class="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-sm"><b>'+E(i.name)+'</b><br>Problema: '+E(i.desc)+'<br>Providência: '+E(i.act)+'<div class="flex flex-wrap gap-1.5 mt-1">'+((i.nf||0)>(i.ph||[]).length?'<button class="text-xs font-bold text-red-700 underline" onclick="verFotos(\''+r.id+'\')">Ver '+i.nf+' foto(s)</button>':'')+(i.ph||[]).map(s=>'<img src="'+s+'" class="w-12 h-12 object-cover rounded" onclick="zoom('+zp(s)+')">').join("")+'</div></div>').join("")+
   (ms.length?'<div class="mt-2 p-2 rounded-lg bg-gray-100 border border-gray-300 text-xs"><b>Ausentes:</b> '+ms.map(i=>E(i.name)).join("; ")+'</div>':"")+'</div>';
 }
 let gdel=ls("gc_del",[]);
@@ -415,16 +463,12 @@ async function fbDel(r){
 async function acertaSem(rs){
   for(const r of rs)if(!insp.some(x=>x.team===r.team&&ck(x.city)===ck(r.city)&&semOf(x.date)===semOf(r.date)))try{await fb.S.deleteDoc(fb.S.doc(fb.db,"semana",chS(semOf(r.date),r.team,r.city)))}catch(e){}
 }
-async function apaga(L){
-  const feitos=[];for(const r of L){if(await fbDel(r))feitos.push(r);else break}
+async function apaga(L,anda){
+  const feitos=[];for(const r of L){if(await fbDel(r))feitos.push(r);else break;if(anda)anda(feitos.length)}
   const ids=feitos.map(x=>x.id);insp=insp.filter(x=>!ids.includes(x.id));gdel=gdel.concat(ids);if(blk&&ids.includes(blk.r.id))setBlk(null);persist();sv("gc_del",gdel);await acertaSem(feitos);drw();
   if(feitos.length<L.length)toast((feitos.length?feitos.length+" excluído(s). ":"")+"O restante não foi excluído: verifique a internet.","err");else toast(feitos.length===1?"Check-list excluído":feitos.length+" excluídos","ok");
 }
 async function delInsp(id){const r=insp.find(x=>x.id===id);if(r&&confirm("Excluir este check-list definitivamente? Não dá para desfazer."))await apaga([r])}
-async function delFiltered(){
-  const L=fil();if(!L.length)return toast("Nada para excluir","err");
-  if(confirm("Excluir "+L.length+" check-list(s) da lista atual (respeitando os filtros)? Não dá para desfazer."))await apaga(L);
-}
 function waMsg(r){
   let m="*ALERTA TOOL'S CHECK PRO*\n"+r.teamName+" • "+r.name+"\n"+r.city+(r.placa?"\nVeículo: "+nv(r):"")+" • "+fd(r.date)+" "+r.time+"\n";
   const ir=r.items.filter(i=>i.c==="IRREGULAR"),ms=r.items.filter(i=>i.c==="NÃO POSSUI");
@@ -440,9 +484,9 @@ function wa(id){
 }
 function openWa(t){
   t=t||cfg.waT;const b=(k,x)=>'<button type="button" class="bt border-2 '+(t===k?"border-red-700 bg-red-700 text-white":"border-gray-300 bg-gray-100 text-gray-800")+'" onclick="openWa(\''+k+'\')">'+x+'</button>';
-  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Alerta por WhatsApp</h3><button onclick="modal()" class="text-2xl px-2">×</button></div><p class="lb">Enviar os alertas para:</p><div class="grid grid-cols-2 gap-2 mb-3">'+b("g","Grupo")+b("n","Um número")+'</div><form onsubmit="saveWa(event,\''+t+'\')" class="grid gap-2">'+(t==="g"?'<input id="wg" class="inp" maxlength="60" required placeholder="Nome do grupo, ex.: Alertas Ferramentas" value="'+E(cfg.waG)+'"><p class="text-xs text-gray-600">O técnico escolhe o grupo na lista do WhatsApp e envia. Ele precisa participar do grupo e ter permissão para mandar mensagens.</p>':'<input id="wn" class="inp" inputmode="numeric" placeholder="Ex.: 5516999999999" value="'+E(cfg.wa||"")+'"><p class="text-xs text-gray-600">Com 55 + DDD. Se deixar vazio, o WhatsApp pede para escolher o contato.</p>')+'<button class="bt bg-red-700 text-white">Salvar</button></form><p class="text-xs text-gray-600 mt-2">As fotos não vão na mensagem: ficam no relatório e no painel.</p>');
+  modal('<div class="flex justify-between items-center mb-3"><button onclick="openCad()" class="text-sm font-bold text-red-700 pr-2 py-1 shrink-0">← Voltar</button><h3 class="font-extrabold text-lg flex-1 text-center">Alerta por WhatsApp</h3><button onclick="modal()" class="text-2xl px-2">×</button></div><p class="lb">Enviar os alertas para:</p><div class="grid grid-cols-2 gap-2 mb-3">'+b("g","Grupo")+b("n","Um número")+'</div><form onsubmit="saveWa(event,\''+t+'\')" class="grid gap-2">'+(t==="g"?'<input id="wg" class="inp" maxlength="60" required placeholder="Nome do grupo, ex.: Alertas Ferramentas" value="'+E(cfg.waG)+'"><p class="text-xs text-gray-600">O técnico escolhe o grupo na lista do WhatsApp e envia. Ele precisa participar do grupo e ter permissão para mandar mensagens.</p>':'<input id="wn" class="inp" inputmode="numeric" placeholder="Ex.: 5516999999999" value="'+E(cfg.wa||"")+'"><p class="text-xs text-gray-600">Com 55 + DDD. Se deixar vazio, o WhatsApp pede para escolher o contato.</p>')+'<button class="bt bg-red-700 text-white">Salvar</button></form><p class="text-xs text-gray-600 mt-2">As fotos não vão na mensagem: ficam no relatório e no painel.</p>');
 }
-function saveWa(e,t){e.preventDefault();cfg.waT=t;if(t==="g")cfg.waG=$("wg").value.trim();else cfg.wa=waNum($("wn").value);cfg.waV=2;sv("gc_cfg",cfg);pushCfg("main");modal();toast(t==="g"?"Grupo salvo":"Número salvo","ok")}
+function saveWa(e,t){e.preventDefault();cfg.waT=t;if(t==="g")cfg.waG=$("wg").value.trim();else cfg.wa=waNum($("wn").value);cfg.waV=2;sv("gc_cfg",cfg);pushCfg("main");openCad();toast(t==="g"?"Grupo salvo":"Número salvo","ok")}
 /* Fotos ficam separadas na nuvem e são baixadas só quando alguém precisa vê-las. */
 async function fotosDe(rs){
   for(const r of rs){
@@ -458,7 +502,7 @@ async function view(id){const r=insp.find(x=>x.id===id);if(!r)return;try{await f
 
 /* ---------- CIDADES E TÉCNICOS ---------- */
 function listModal(title,arr,addFn,delFn,ph,extra){
-  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">'+title+' ('+arr.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
+  modal('<div class="flex justify-between items-center mb-3"><button onclick="openCad()" class="text-sm font-bold text-red-700 pr-2 py-1 shrink-0">← Voltar</button><h3 class="font-extrabold text-lg flex-1 text-center">'+title+' ('+arr.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
   '<form onsubmit="'+addFn+'(event)" class="flex gap-2 mb-3"><input id="ni" required class="inp" placeholder="'+ph+'"><button class="bt bg-red-700 text-white shrink-0">Adicionar</button></form>'+
   (arr.length?'<div class="divide-y border rounded-xl">'+arr.map((c,i)=>'<div class="p-3 flex justify-between items-center gap-2 text-sm"><span class="min-w-0 break-words flex-1">'+E(c)+'</span>'+(extra?extra(c):'')+'<button onclick="'+delFn+'('+i+')" class="px-2 py-1 rounded-lg text-xs font-bold text-red-700 shrink-0">Remover</button></div>').join("")+'</div>':'<p class="text-sm text-gray-500">Lista vazia.</p>'));
 }
@@ -473,7 +517,7 @@ function marcaEsp(t,c){esp[t]=esp[t].includes(c)?esp[t].filter(x=>x!==c):esp[t].
 let vEq="";
 function openVeic(){
   const b=t=>'<button type="button" data-ve="'+t.id+'" onclick="vEq=this.dataset.ve;corVe()" class="bt border-2 py-4">'+t.name+'</button>';
-  modal('<div class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Veículos ('+veic.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
+  modal('<div class="flex justify-between items-center mb-3"><button onclick="openCad()" class="text-sm font-bold text-red-700 pr-2 py-1 shrink-0">← Voltar</button><h3 class="font-extrabold text-lg flex-1 text-center">Veículos ('+veic.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
   '<form onsubmit="addVeic(event)" class="grid gap-2 bg-gray-50 p-3 rounded-xl mb-3"><label class="lb" style="margin:0">Este veículo é do:</label><div class="grid grid-cols-2 gap-2">'+TEAMS.map(b).join("")+'</div><div class="grid grid-cols-2 gap-2"><input id="vm" class="inp" placeholder="Modelo, ex.: Strada"><input id="vp" required maxlength="8" class="inp" autocapitalize="characters" placeholder="Placa"></div><select id="vc" required class="inp"><option value="">Cidade...</option>'+cities.map(c=>'<option>'+E(c)+'</option>').join("")+'</select><button class="bt bg-red-700 text-white">Adicionar veículo</button></form>'+
   (veic.length?TEAMS.map(t=>{const L=veic.filter(x=>x.equipe===t.id);return '<div class="font-extrabold text-sm mt-3 mb-1">'+t.name+' ('+L.length+')</div>'+(L.length?'<div class="divide-y border rounded-xl">'+L.map(x=>'<div class="p-3 flex justify-between items-center gap-2 text-sm"><span class="min-w-0"><b>'+E(nv(x))+'</b><br><span class="text-xs text-gray-500">'+E(x.cidade)+'</span></span><button onclick="delVeic(\''+E(x.placa)+'\')" class="px-2 py-1 rounded-lg text-xs font-bold text-red-700 shrink-0">Remover</button></div>').join("")+'</div>':'<p class="text-sm text-gray-500">Nenhum veículo.</p>')}).join(""):'<p class="text-sm text-gray-500">Nenhum veículo cadastrado. Enquanto a lista estiver vazia, o técnico digita a placa.</p>'));corVe();
 }
@@ -498,7 +542,7 @@ let catAb="";
 const gruposDe=t=>[...grupos[t],...new Set(cats[t].map(x=>x.cat).filter(c=>!grupos[t].includes(c)))];
 function openCat(){
   const T=cats[ct],G=gruposDe(ct),cx=document.querySelector("#modal .overflow-y-auto"),y=cx&&$("catm")?cx.scrollTop:0,op=s=>G.map(g=>'<option '+(g===s?"selected":"")+'>'+E(g)+'</option>').join(""),p='class="px-2 py-1.5 rounded-lg text-xs font-bold ';
-  modal('<div id="catm" class="flex justify-between items-center mb-3"><h3 class="font-extrabold text-lg">Materiais do '+TN(ct)+' ('+T.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
+  modal('<div id="catm" class="flex justify-between items-center mb-3"><button onclick="openCad()" class="text-sm font-bold text-red-700 pr-2 py-1 shrink-0">← Voltar</button><h3 class="font-extrabold text-lg flex-1 text-center">Materiais do '+TN(ct)+' ('+T.length+')</h3><button onclick="modal();render()" class="text-2xl px-2">×</button></div>'+
   '<div class="grid grid-cols-2 gap-2 mb-3">'+TEAMS.map(t=>'<button class="bt border-2 text-sm '+(ct===t.id?"bg-red-700 text-white border-red-700":"bg-gray-100 border-gray-300")+'" onclick="ct=\''+t.id+'\';catAb=\'\';openCat()">'+t.name+'</button>').join("")+'</div>'+
   '<form onsubmit="addTool(event)" class="grid gap-2 bg-gray-50 p-3 rounded-xl mb-3"><input id="nn" required class="inp" placeholder="Nome da nova ferramenta"><select id="nc" class="inp" aria-label="Grupo">'+op(catAb)+'</select><button class="bt bg-gray-800 text-white">+ Adicionar ao '+TN(ct)+'</button></form>'+
   '<div class="flex justify-between items-center mb-2"><b>Grupos</b><button class="bt bg-gray-100 border border-gray-300 py-1.5" onclick="novoG()">+ Novo grupo</button></div><p class="text-xs text-gray-500 mb-2">Toque no grupo para abrir. As setas mudam a ordem no check-list.</p>'+
