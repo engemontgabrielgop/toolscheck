@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<style>
+<style>html,body{overscroll-behavior-y:contain}
 body{background:#e5e7eb;-webkit-tap-highlight-color:transparent;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .inp{width:100%;padding:.75rem;border-radius:.75rem;border:1px solid #d1d5db;font-size:1rem;background:#f9fafb;color:#111827}
 .inp:focus{outline:none;box-shadow:0 0 0 2px #b91c1c;border-color:#b91c1c}
@@ -40,7 +40,7 @@ const TEAMS=[{id:"1",name:"1° atendimento"},{id:"2",name:"2° atendimento"}];
 const TN=id=>(TEAMS.find(t=>t.id===id)||{}).name||"";
 const CITIES=["Araraquara - SP","São Carlos - SP","Ribeirão Preto - SP","Bauru - SP","Araçatuba - SP","Presidente Prudente - SP","Ibitinga - SP","Campinas - SP","São Paulo - SP"];
 const ACTS=["Manutenção corretiva","Substituição imediata da ferramenta","Calibração / aferição técnica","Limpeza, lubrificação ou reparo de peça","Afastamento imediato de uso (risco)"];
-const VERSAO=10;
+const VERSAO=11;
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,x)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?x:v}catch(e){return x}};
@@ -181,12 +181,36 @@ function persist(){
 }
 const ICO=p=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>',ICAD=ICO('<rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>'),ICASA=ICO('<path d="M3 11.5L12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-6h4v6"/>');
 function topo(){if(v==="home")colhe();v==="admin"?go(d?"insp":"home"):admin?go("admin"):askPin()}
+/* ---------- ATUALIZAR SEM SAIR DO LUGAR ---------- */
+// Guarda em que tela a pessoa está. Vale enquanto a aba estiver aberta: some ao fechar o app.
+let telaAnt=(()=>{try{return JSON.parse(sessionStorage.getItem("gc_tela"))||{}}catch(e){return{}}})(),volta="";
+const svTela=()=>{if(volta)return;try{sessionStorage.setItem("gc_tela",JSON.stringify({v:v,adm:admin,y:Math.round(scrollY),rep:v==="rep"&&rep?rep.id:"",fl:fl,flAb:flAb,antigas:antigas}))}catch(e){}};
+addEventListener("pagehide",svTela);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")svTela()});
+const rolaY=y=>{if(!y)return;let mexeu=false;addEventListener("touchstart",()=>{mexeu=true},{once:true,passive:true});for(const t of [0,60,400])setTimeout(()=>{if(!mexeu&&Math.abs(scrollY-y)>4)scrollTo(0,y)},t)};
+/* Técnico: volta na hora, com o que está guardado no aparelho. */
+function voltaTec(){
+  const t=telaAnt;if(t.adm||v!=="home"||d||!eu||eu.trocar)return false;
+  if(t.v==="insp"&&!blk&&draft&&meu(draft)){telaAnt={};d=draft;v="insp";render();rolaY(t.y);return true}
+  if(t.v==="rep"){const r=insp.find(x=>x.id===t.rep);if(r){telaAnt={};rep=r;v="rep";render();rolaY(t.y);return true}}
+  return false;
+}
+/* Admin: espera a nuvem confirmar o acesso antes de abrir o painel. */
+async function voltaAdm(){
+  const t=telaAnt;volta="";telaAnt={};
+  if(!admin||v!=="home")return render();
+  fl=Object.assign({q:"",team:"",city:"",from:"",to:"",kind:""},t.fl);flAb=!!t.flAb;v="admin";render();rolaY(t.y);
+  try{await pull()}catch(e){toast("Não foi possível carregar o histórico da nuvem","err")}
+  if(v==="admin"&&t.antigas&&t.antigas===fl.from+"|"+fl.to)await buscaAnt();
+  if(v!=="admin")return;
+  if(t.rep&&insp.some(x=>x.id===t.rep)){await view(t.rep);rolaY(t.y)}else if(!$("modal").innerHTML)drw();
+}
 function render(){
   if(v==="insp"&&!d)v="home";
   const ad=v==="admin",t=ad?"Check-list":"Admin";
   $("hB").setAttribute("aria-label",ad?"Voltar ao check-list":"Entrar no Admin");$("hB").innerHTML=(ad?ICASA:ICAD)+'<span class="hidden sm:inline">'+t+'</span>';
   $("app").innerHTML=v==="insp"?vInsp():v==="rep"?vRep():v==="admin"?vAdmin():vHome();
   if(v==="admin")drw();
+  svTela();
 }
 
 /* ---------- BLOQUEIO ATÉ ENVIAR O ALERTA ---------- */
@@ -210,6 +234,7 @@ function vBlk(){
 const meu=x=>x.login?x.login===eu.nick:x.name===eu.nome;
 const tcls=id=>H.team===id?"border-red-700 bg-red-700 text-white ring-4 ring-red-200":"border-gray-300 bg-gray-100 text-gray-800";
 function vHome(){
+  if(volta)return '<div class="card text-center text-sm font-bold text-gray-600 py-8">Abrindo o painel...</div>';
   if(!eu||admin)return vLogin();
   if(eu.trocar)return vTroca();
   if(blk)return vBlk();
@@ -837,9 +862,10 @@ async function fbInit(){
     await new Promise(ok=>{const p=U.onAuthStateChanged(auth,()=>{setTimeout(()=>p&&p());ok()},ok)});
     fb={db:S.getFirestore(app),S:S,U:U,A:A,auth:auth};
     admin=!!auth.currentUser&&!auth.currentUser.isAnonymous&&!ehTec(auth.currentUser);if(admin)svEu(null);
-    const antes=JSON.stringify(eu),ok=await confere(),ch=ok&&await pullCfg();ouveSem();if(ok){baixaFotos();flush()}else pullPub();if(admin)pushPub();
+    const antes=JSON.stringify(eu),ok=await confere(),ch=ok&&await pullCfg();ouveSem();if(ok){baixaFotos();flush()}else{pullPub();if(v==="insp"||v==="rep"){d=null;rep=null;v="home";render()}}if(admin)pushPub();
+    if(volta)await voltaAdm();else
     if(v==="admin"||((ch||antes!==JSON.stringify(eu)||admin)&&v==="home"&&!d)){if(!$("ln")||!$("ln").value){colhe();render()}}
-  }catch(x){fb=null;toast("Sem conexão com a nuvem. O check-list fica salvo no aparelho.","err")}
+  }catch(x){fb=null;if(volta){volta="";telaAnt={};render()}toast("Sem conexão com a nuvem. O check-list fica salvo no aparelho.","err")}
   ligando=false;
 }
 /* Cidades que já entregaram na semana: todos os aparelhos acompanham ao vivo. */
@@ -897,9 +923,10 @@ async function push(r){
 }
 
 $("vs").textContent="Versão "+VERSAO;
-render();
+if(telaAnt.adm&&(telaAnt.v==="admin"||telaAnt.v==="rep"))volta="admin";
+if(!voltaTec())render();
 baixaFotos();
-idb.get("draft").then(x=>{if(x&&!d){draft=x;if(v==="home"){colhe();render()}}}).catch(()=>{});
+idb.get("draft").then(x=>{if(x&&!d){draft=x;if(v==="home"&&!voltaTec()){colhe();render()}}}).catch(()=>{});
 sv("gc_cfg",cfg);fbInit();
 /* ---------- ATUALIZAÇÃO AUTOMÁTICA ---------- */
 const idle=()=>v==="home"&&!d&&!$("modal").innerHTML&&!H.team&&!["ln","lp","s1"].some(i=>$(i)&&$(i).value);
