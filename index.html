@@ -40,7 +40,7 @@ const TEAMS=[{id:"1",name:"1° atendimento"},{id:"2",name:"2° atendimento"}];
 const TN=id=>(TEAMS.find(t=>t.id===id)||{}).name||"";
 const CITIES=["Araraquara - SP","São Carlos - SP","Ribeirão Preto - SP","Bauru - SP","Araçatuba - SP","Presidente Prudente - SP","Ibitinga - SP","Campinas - SP","São Paulo - SP"];
 const ACTS=["Manutenção corretiva","Substituição imediata da ferramenta","Calibração / aferição técnica","Limpeza, lubrificação ou reparo de peça","Afastamento imediato de uso (risco)"];
-const VERSAO=11;
+const VERSAO=12;
 const $=id=>document.getElementById(id);
 const E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ls=(k,x)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?x:v}catch(e){return x}};
@@ -204,6 +204,8 @@ async function voltaAdm(){
   if(v!=="admin")return;
   if(t.rep&&insp.some(x=>x.id===t.rep)){await view(t.rep);rolaY(t.y)}else if(!$("modal").innerHTML)drw();
 }
+/* Voltou para o app com o painel aberto: confere de novo. */
+async function relePainel(){if(admin&&v==="admin")try{await pull();if(v==="admin")drw()}catch(e){}}
 function render(){
   if(v==="insp"&&!d)v="home";
   const ad=v==="admin",t=ad?"Check-list":"Admin";
@@ -441,7 +443,7 @@ function askPin(){
 const erA=c=>({"auth/too-many-requests":"Muitas tentativas. Aguarde alguns minutos.","auth/network-request-failed":"Sem internet.","auth/operation-not-allowed":"Ative E-mail/senha no Firebase, em Authentication > Método de login."}[c]||"E-mail ou senha incorretos");
 async function entraAdm(e){
   e.preventDefault();$("ab").disabled=true;
-  try{await fb.U.signInWithEmailAndPassword(fb.auth,$("ae").value.trim(),$("as").value);admin=!ehTec(uFb());if(!admin){await foraT("");throw {code:"x"}}paraOuvir();svEu(null);ac=null;modal();await pullCfg();baixaFotos();ouveSem();go("admin");pushPub()}
+  try{await fb.U.signInWithEmailAndPassword(fb.auth,$("ae").value.trim(),$("as").value);admin=!ehTec(uFb());if(!admin){await foraT("");throw {code:"x"}}paraOuvir();svEu(null);ac=null;modal();await pullCfg();baixaFotos();ouveSem();go("admin");pushPub();flush()}
   catch(x){toast(erA(x&&x.code),"err");if($("ab"))$("ab").disabled=false}
 }
 async function esqueci(){const m=$("ae").value.trim();if(!m)return toast("Digite o e-mail primeiro","err");try{await fb.U.sendPasswordResetEmail(fb.auth,m)}catch(x){if(x&&x.code==="auth/network-request-failed")return toast("Sem internet.","err")}toast("Se o e-mail estiver cadastrado, o link de nova senha foi enviado","ok")}
@@ -492,7 +494,7 @@ async function juntaDel(){
   if(!fb)return toast("Sem conexão com a nuvem. Nada foi excluído.","err");
   $("dc").disabled=true;$("dc").textContent="Conferindo...";
   const a=dl.m==="data"&&dl.de||"0000",z=dl.m==="data"&&dl.ate||"9999",m=new Map(insp.filter(r=>r.date>=a&&r.date<=z).map(r=>[r.id,r]));
-  try{const s=await tmo(fb.S.getDocs(fb.S.query(fb.S.collection(fb.db,"inspections"),...(dl.m==="data"?[fb.S.where("date",">=",a),fb.S.where("date","<=",z)]:[]))),60000);s.forEach(x=>{const r=x.data();if(r&&r.id&&!m.has(r.id))m.set(r.id,r)})}
+  try{const s=await tmo(fb.S.getDocsFromServer(fb.S.query(fb.S.collection(fb.db,"inspections"),...(dl.m==="data"?[fb.S.where("date",">=",a),fb.S.where("date","<=",z)]:[]))),60000);s.forEach(x=>{const r=x.data();if(r&&r.id&&!m.has(r.id))m.set(r.id,r)})}
   catch(e){toast("Não consegui conferir na nuvem. Nada foi excluído.","err");return telaDel()}
   dl.L=[...m.values()].sort((p,q)=>p.date<q.date?-1:1);
   if(!dl.L.length){toast("Nenhuma inspeção nesse período","err");return telaDel()}
@@ -535,7 +537,7 @@ async function buscaAnt(){
   if(fl.from&&fl.to&&fl.from>fl.to)return toast("O início está depois do término","err");
   if(!fb)return toast("Sem conexão com a nuvem","err");
   toast("Buscando...");
-  try{const n=await junta([fb.S.where("date",">=",fl.from||"2000-01-01"),fb.S.where("date","<=",fl.to||"2999-12-31")]);antigas=fl.from+"|"+fl.to;if(v==="admin")render();toast(n?n+" inspeção(ões) no período":"Nenhuma inspeção no período",n?"ok":"err")}
+  try{const n=await junta([fb.S.where("date",">=",fl.from||"2000-01-01"),fb.S.where("date","<=",fl.to||"2999-12-31")],x=>x.date>=(fl.from||"2000-01-01")&&x.date<=(fl.to||"2999-12-31"));antigas=fl.from+"|"+fl.to;if(v==="admin")render();toast(n?n+" inspeção(ões) no período":"Nenhuma inspeção no período",n?"ok":"err")}
   catch(e){toast("Não foi possível buscar. Verifique a internet.","err")}
 }
 function drw(){
@@ -556,7 +558,7 @@ let gdel=ls("gc_del",[]);
 async function fbDel(r){
   if(!fb)return false;
   try{
-    for(const c of ["fotos","inspections"]){const s=await fb.S.getDocs(fb.S.query(fb.S.collection(fb.db,c),fb.S.where(c==="fotos"?"insp":"id","==",r.id)));for(const x of s.docs)await fb.S.deleteDoc(x.ref)}
+    for(const c of ["fotos","inspections"]){const s=await fb.S.getDocsFromServer(fb.S.query(fb.S.collection(fb.db,c),fb.S.where(c==="fotos"?"insp":"id","==",r.id)));for(const x of s.docs)await fb.S.deleteDoc(x.ref)}
     await idb.del("p:"+r.id).catch(()=>{});return true;
   }catch(e){return false}
 }
@@ -593,7 +595,7 @@ async function fotosDe(rs){
   for(const r of rs){
     if(!r.items.some(i=>(i.nf||0)>(i.ph||[]).length))continue;
     if(!fb)throw {fotos:1};
-    let s;try{s=await fb.S.getDocs(fb.S.query(fb.S.collection(fb.db,"fotos"),fb.S.where("insp","==",r.id)))}catch(e){throw {fotos:1}}
+    let s;try{s=await fb.S.getDocsFromServer(fb.S.query(fb.S.collection(fb.db,"fotos"),fb.S.where("insp","==",r.id)))}catch(e){throw {fotos:1}}
     const m={};s.forEach(x=>{const p=x.data();(m[p.n]=m[p.n]||[])[p.k]=p.img});
     r.items.forEach(i=>{const q=(m[i.n]||[]).filter(Boolean);if(q.length>(i.ph||[]).length)i.ph=q});
   }
@@ -642,7 +644,7 @@ const acDe=n=>(ac||[]).find(x=>x.nome===n);
 const semAc=()=>{const u=ac.map(x=>x.nick);return techs.filter(n=>!acDe(n)).map(n=>{const k=nickDe(n,u);if(k)u.push(k);return{nome:n,nick:k}})};
 const docF=(c,i)=>fb.S.doc(fb.db,c,i);
 async function leAc(){
-  try{const s=await tmo(fb.S.getDocs(fb.S.collection(fb.db,"tecnicos")),15000),l=[];s.forEach(x=>l.push(Object.assign({uid:x.id},x.data())));ac=l;acErro=false}catch(e){ac=ac||[];acErro=true}
+  try{const s=await tmo(fb.S.getDocsFromServer(fb.S.collection(fb.db,"tecnicos")),15000),l=[];s.forEach(x=>l.push(Object.assign({uid:x.id},x.data())));ac=l;acErro=false}catch(e){ac=ac||[];acErro=true}
 }
 const erroAc=x=>{const c=x&&x.code||"";return c==="permission-denied"?"As regras novas do Firebase ainda não foram publicadas.":c==="auth/operation-not-allowed"?"Ative E-mail/senha no Firebase, em Authentication > Método de login.":c==="auth/too-many-requests"?"O Firebase pediu uma pausa. Aguarde alguns minutos e continue.":"Não deu certo. Verifique a internet e tente de novo."};
 async function openTechs(){if(!fb)return toast("Sem conexão com a nuvem","err");if(!ac||acErro){telaTec("Carregando...");await leAc()}telaTec()}
@@ -848,7 +850,7 @@ async function pullCfg(){
   }
   return ch;
 }
-document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&fb){const antes=JSON.stringify(eu);if(!eu&&!admin){ouveSem();return pullPub()}if(!await confere()){if(v==="home")render();return}if(antes!==JSON.stringify(eu)&&v==="home"&&!d){colhe();render()}const ch=await pullCfg();baixaFotos();ouveSem();flush();if(ch&&v==="home"&&!d){colhe();render()}else drSem()}});
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"&&fb){const antes=JSON.stringify(eu);if(!eu&&!admin){ouveSem();return pullPub()}if(!await confere()){if(v==="home")render();return}if(antes!==JSON.stringify(eu)&&v==="home"&&!d){colhe();render()}const ch=await pullCfg();baixaFotos();ouveSem();flush();relePainel();if(ch&&v==="home"&&!d){colhe();render()}else drSem()}});
 addEventListener("online",()=>fb?flush():fbInit());
 
 /* ---------- FIREBASE (banco gratuito) ---------- */
@@ -875,17 +877,22 @@ function ouveSem(){
   if(paraSem)paraSem();semAo=s;
   paraSem=fb.S.onSnapshot(fb.S.query(fb.S.collection(fb.db,"semana"),fb.S.where("sem","==",s)),x=>{if(x.metadata&&x.metadata.fromCache&&!x.docs.length)return;sem={s:s,f:x.docs.map(y=>y.id)};sv("gc_sem",sem);drSem()},()=>{semAo="";setTimeout(ouveSem,15000)});
 }
-async function junta(w){
-  const s=await fb.S.getDocs(fb.S.query(fb.S.collection(fb.db,"inspections"),...w)),m=new Map(insp.map(x=>[x.id,x]));let n=0;
-  s.forEach(x=>{const r=x.data();if(!r||!r.id||gdel.includes(r.id))return;n++;const a=m.get(r.id);if(a)r.items.forEach((i,k)=>{const p=a.items[k]&&a.items[k].ph||[];if(p.length>(i.ph||[]).length)i.ph=p});if(!a||!a.pending)m.set(r.id,r)});
+/* Vale o que está no Firebase. Do aparelho, fica só o que ainda não foi enviado. */
+const soAqui=r=>!!r.pending||(!!r.store&&r.store!=="Firebase");
+async function junta(w,vale){
+  const antes=new Set(insp.filter(soAqui).map(x=>x.id)),s=await tmo(fb.S.getDocsFromServer(fb.S.query(fb.S.collection(fb.db,"inspections"),...w)),30000),m=new Map(insp.filter(x=>antes.has(x.id)||soAqui(x)||!vale(x)).map(x=>[x.id,x])),loc=new Map(insp.map(x=>[x.id,x]));let n=0;
+  s.forEach(x=>{const r=x.data();if(!r||!r.id||gdel.includes(r.id))return;n++;const a=loc.get(r.id);if(a)r.items.forEach((i,k)=>{const p=a.items[k]&&a.items[k].ph||[];if(p.length>(i.ph||[]).length)i.ph=p});if(!a||!a.pending)m.set(r.id,r)});
   insp=[...m.values()].sort((a,b)=>b.createdAt-a.createdAt);persist();return n;
 }
 async function pull(){
-  await junta([fb.S.where("date",">=",D30())]);
-  // Confere o quadro da semana com as inspeções de verdade.
-  const s=semOf(nowD().date),ja=await fb.S.getDocs(fb.S.query(fb.S.collection(fb.db,"semana"),fb.S.where("sem","==",s))),tem=new Map(insp.filter(r=>!r.pending&&semOf(r.date)===s).map(r=>[chS(s,r.team,r.city),r]));
-  const ids=ja.docs.map(x=>x.id);
+  // As marcas da semana são lidas antes das inspeções: o técnico grava a inspeção primeiro, então toda marca lida já tem a inspeção dela.
+  const s=semOf(nowD().date),ja=await tmo(fb.S.getDocsFromServer(fb.S.query(fb.S.collection(fb.db,"semana"),fb.S.where("sem","==",s))),30000),[de,ate]=antigas.split("|"),d30=D30();
+  // Das antigas, ficam só as buscadas agora pelo período.
+  await junta([fb.S.where("date",">=",d30)],x=>x.date>=d30||!antigas||x.date<(de||"0")||x.date>(ate||"9999"));
+  const tem=new Map(insp.filter(r=>!soAqui(r)&&semOf(r.date)===s).map(r=>[chS(s,r.team,r.city),r])),ids=ja.docs.map(x=>x.id);
   for(const [k,r] of tem)if(!ids.includes(k))await fb.S.setDoc(fb.S.doc(fb.db,"semana",k),{sem:s,eq:r.team,cidade:r.city});
+  // Cidade marcada sem inspeção volta a ficar pendente.
+  for(const k of ids)if(!tem.has(k))await fb.S.deleteDoc(fb.S.doc(fb.db,"semana",k));
 }
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),ms||8000))]);
 /* ---------- FILA DE ENVIO: nada sai do aparelho antes de chegar na nuvem ---------- */
