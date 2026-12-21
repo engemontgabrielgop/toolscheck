@@ -79,7 +79,7 @@ const lnick=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toL
 const olho=ids=>'<label class="flex items-center gap-2 text-sm text-gray-600"><input type="checkbox" onchange="'+ids.map(i=>"$('"+i+"').type=this.checked?'text':'password'").join(";")+'"> Mostrar senha</label>';
 const campoS=(id,rot,ac)=>'<label class="lb">'+rot+'<input id="'+id+'" type="password" autocomplete="'+ac+'" class="inp mt-1" required></label>';
 function vLogin(){
-  return '<div class="card space-y-3 mx-auto" style="max-width:440px"><h1 class="text-xl font-extrabold">Entrar</h1>'+(false?'<p class="text-sm rounded-xl bg-yellow-50 border border-yellow-400 p-3">Você está como Admin neste aparelho. Para fazer uma inspeção, entre com o login de um técnico. O painel será fechado.</p>':"")+
+  return '<div class="card space-y-3 mx-auto" style="max-width:440px">'+(false?'<p class="text-sm rounded-xl bg-yellow-50 border border-yellow-400 p-3">Você está como Admin neste aparelho. Para fazer uma inspeção, entre com o login de um técnico. O painel será fechado.</p>':"")+
   '<form onsubmit="entraT(event)" class="space-y-3"><label class="lb">Login<input id="ln" class="inp mt-1" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Ex.: jsilva" required></label>'+campoS("lp","Senha","current-password")+olho(["lp"])+
   '<button id="lb" class="bt bg-red-700 text-white w-full text-base">Entrar</button></form><p class="text-sm text-gray-600">Esqueceu a senha? Fale com o coordenador.</p></div><div id="sem" class="mx-auto mt-3" style="max-width:440px">'+(ls("gc_esp",null)?vSem():"")+'</div>';
 }
