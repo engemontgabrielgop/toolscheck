@@ -1,12 +1,12 @@
 // Tool's Check PRO: busca sempre a versão nova na internet; sem internet, usa a cópia salva.
-const CACHE = "toolscheck-v13";
+const CACHE = "toolscheck-v14";
 const PREFIXO = "toolscheck-";
-const CDN = ["cdn.tailwindcss.com", "cdn.jsdelivr.net", "www.gstatic.com"];
+const CDN = ["www.gstatic.com"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(
-    ["./", "manifest.json", "icone-192.png"].map(u =>
+    ["./", "manifest.json", "icone-192.png", "tailwind.css?v=13", "exceljs.min.js"].map(u =>
       fetch(u, { cache: "no-store" }).then(r => r.ok && c.put(u, r)).catch(() => {}))
   )));
 });
